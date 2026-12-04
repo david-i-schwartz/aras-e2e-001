@@ -1,0 +1,293 @@
+{
+ "date": "2026-12-04",
+ "site": "/tmp/claude-0/-home-user-aras-orch-001/360e10fc-9357-5fdf-a16f-de2b489ced94/scratchpad/e2e/aras-e2e-001",
+ "apps": [
+  "fig",
+  "big",
+  "tig",
+  "generator",
+  "miko"
+ ],
+ "results": [
+  {
+   "id": "fig/r6-fits-380",
+   "status": "ok",
+   "what": "nothing wider than a 380 px phone",
+   "count": 0,
+   "problems": []
+  },
+  {
+   "id": "fig/r6-touch-44",
+   "status": "ok",
+   "what": "touch targets at least 44 x 44 px",
+   "count": 0,
+   "problems": []
+  },
+  {
+   "id": "fig/r7-names",
+   "status": "ok",
+   "what": "every control and picture has an accessible name",
+   "count": 0,
+   "problems": []
+  },
+  {
+   "id": "fig/r7-lang",
+   "status": "ok",
+   "what": "the page declares its language",
+   "count": 0,
+   "problems": []
+  },
+  {
+   "id": "fig/errors-while-pressing",
+   "status": "ok",
+   "what": "no console errors while pressing 53 buttons",
+   "count": 0,
+   "problems": []
+  },
+  {
+   "id": "fig/r1-no-network",
+   "status": "ok",
+   "what": "no requests to other sites",
+   "count": 0,
+   "problems": []
+  },
+  {
+   "id": "fig/r4-storage-prefix",
+   "status": "ok",
+   "what": "storage keys start with fig: or fl: (3 keys seen)",
+   "count": 0,
+   "problems": []
+  },
+  {
+   "id": "fig/errors-on-load",
+   "status": "ok",
+   "what": "no console errors on load, phone and desktop, light and dark",
+   "count": 0,
+   "problems": []
+  },
+  {
+   "id": "big/r6-fits-380",
+   "status": "ok",
+   "what": "nothing wider than a 380 px phone",
+   "count": 0,
+   "problems": []
+  },
+  {
+   "id": "big/r6-touch-44",
+   "status": "ok",
+   "what": "touch targets at least 44 x 44 px",
+   "count": 0,
+   "problems": []
+  },
+  {
+   "id": "big/r7-names",
+   "status": "ok",
+   "what": "every control and picture has an accessible name",
+   "count": 0,
+   "problems": []
+  },
+  {
+   "id": "big/r7-lang",
+   "status": "ok",
+   "what": "the page declares its language",
+   "count": 0,
+   "problems": []
+  },
+  {
+   "id": "big/errors-while-pressing",
+   "status": "ok",
+   "what": "no console errors while pressing 13 buttons",
+   "count": 0,
+   "problems": []
+  },
+  {
+   "id": "big/r1-no-network",
+   "status": "ok",
+   "what": "no requests to other sites",
+   "count": 0,
+   "problems": []
+  },
+  {
+   "id": "big/r4-storage-prefix",
+   "status": "ok",
+   "what": "storage keys start with big: (2 keys seen)",
+   "count": 0,
+   "problems": []
+  },
+  {
+   "id": "big/errors-on-load",
+   "status": "ok",
+   "what": "no console errors on load, phone and desktop, light and dark",
+   "count": 0,
+   "problems": []
+  },
+  {
+   "id": "tig/r6-fits-380",
+   "status": "ok",
+   "what": "nothing wider than a 380 px phone",
+   "count": 0,
+   "problems": []
+  },
+  {
+   "id": "tig/r6-touch-44",
+   "status": "ok",
+   "what": "touch targets at least 44 x 44 px",
+   "count": 0,
+   "problems": []
+  },
+  {
+   "id": "tig/r7-names",
+   "status": "ok",
+   "what": "every control and picture has an accessible name",
+   "count": 0,
+   "problems": []
+  },
+  {
+   "id": "tig/r7-lang",
+   "status": "ok",
+   "what": "the page declares its language",
+   "count": 0,
+   "problems": []
+  },
+  {
+   "id": "tig/errors-while-pressing",
+   "status": "ok",
+   "what": "no console errors while pressing 18 buttons",
+   "count": 0,
+   "problems": []
+  },
+  {
+   "id": "tig/r1-no-network",
+   "status": "ok",
+   "what": "no requests to other sites",
+   "count": 0,
+   "problems": []
+  },
+  {
+   "id": "tig/r4-storage-prefix",
+   "status": "ok",
+   "what": "storage keys start with tig: (1 key seen)",
+   "count": 0,
+   "problems": []
+  },
+  {
+   "id": "tig/errors-on-load",
+   "status": "ok",
+   "what": "no console errors on load, phone and desktop, light and dark",
+   "count": 0,
+   "problems": []
+  },
+  {
+   "id": "generator/r6-fits-380",
+   "status": "ok",
+   "what": "nothing wider than a 380 px phone",
+   "count": 0,
+   "problems": []
+  },
+  {
+   "id": "generator/r6-touch-44",
+   "status": "ok",
+   "what": "touch targets at least 44 x 44 px",
+   "count": 0,
+   "problems": []
+  },
+  {
+   "id": "generator/r7-names",
+   "status": "ok",
+   "what": "every control and picture has an accessible name",
+   "count": 0,
+   "problems": []
+  },
+  {
+   "id": "generator/r7-lang",
+   "status": "ok",
+   "what": "the page declares its language",
+   "count": 0,
+   "problems": []
+  },
+  {
+   "id": "generator/errors-while-pressing",
+   "status": "ok",
+   "what": "no console errors while pressing 25 buttons",
+   "count": 0,
+   "problems": []
+  },
+  {
+   "id": "generator/r1-no-network",
+   "status": "ok",
+   "what": "no requests to other sites",
+   "count": 0,
+   "problems": []
+  },
+  {
+   "id": "generator/r4-storage-prefix",
+   "status": "ok",
+   "what": "storage keys start with gen: (1 key seen)",
+   "count": 0,
+   "problems": []
+  },
+  {
+   "id": "generator/errors-on-load",
+   "status": "ok",
+   "what": "no console errors on load, phone and desktop, light and dark",
+   "count": 0,
+   "problems": []
+  },
+  {
+   "id": "miko/r6-fits-380",
+   "status": "ok",
+   "what": "nothing wider than a 380 px phone",
+   "count": 0,
+   "problems": []
+  },
+  {
+   "id": "miko/r6-touch-44",
+   "status": "ok",
+   "what": "touch targets at least 44 x 44 px",
+   "count": 0,
+   "problems": []
+  },
+  {
+   "id": "miko/r7-names",
+   "status": "ok",
+   "what": "every control and picture has an accessible name",
+   "count": 0,
+   "problems": []
+  },
+  {
+   "id": "miko/r7-lang",
+   "status": "ok",
+   "what": "the page declares its language",
+   "count": 0,
+   "problems": []
+  },
+  {
+   "id": "miko/errors-while-pressing",
+   "status": "ok",
+   "what": "no console errors while pressing 3 buttons",
+   "count": 0,
+   "problems": []
+  },
+  {
+   "id": "miko/r1-no-network",
+   "status": "ok",
+   "what": "no requests to other sites",
+   "count": 0,
+   "problems": []
+  },
+  {
+   "id": "miko/r4-storage-prefix",
+   "status": "ok",
+   "what": "storage keys start with miko: (2 keys seen)",
+   "count": 0,
+   "problems": []
+  },
+  {
+   "id": "miko/errors-on-load",
+   "status": "ok",
+   "what": "no console errors on load, phone and desktop, light and dark",
+   "count": 0,
+   "problems": []
+  }
+ ]
+}

@@ -1,0 +1,74 @@
+{
+  "title": "ARAS-E2E-001: BIG experiment copy",
+  "tagline": "An isolated copy of BIG for testing AI-assisted review. Not the live site.",
+  "app": {
+    "name": "Dave's Interesting Stuff",
+    "short": "DIS",
+    "version": "0.1",
+    "date": "28 Nov 2026",
+    "changes": "First version. The front page becomes DIS: add it to your Home Screen once and every app opens from it. New: Show Me How pictures for iPhone and iPad, in Safari and Chrome, Start Straight In, Back Up My Saves and Restore, and an Install button on Android."
+  },
+  "base": "https://david-i-schwartz.github.io/web-mobile-apps/",
+  "accent": "#3D4FB5",
+  "foot": "Each app is one HTML file that runs in your browser. Nothing you make is uploaded. Code licensed under GPL-3.0.",
+  "sections": [
+    {
+      "name": "Websites",
+      "blurb": "Reference sites, and the tool that makes apps like these."
+    },
+    {
+      "name": "Games",
+      "blurb": "Short games that run in a browser."
+    },
+    {
+      "name": "Crafts",
+      "blurb": "Pattern makers for fuse beads, bricks and tiles."
+    }
+  ],
+  "apps": [
+    {
+      "file": "src/fig.html",
+      "code": "FIG",
+      "name": "Fusebead Image Generator",
+      "folder": "fig",
+      "section": "Crafts",
+      "tagline": "Turn an image into a bead pattern on square, hex or iso pegboards. Isolate a colour, tap beads off as you place them, and work one chunk at a time. Progress is saved in this browser. You can also edit the pattern by hand, in layers if you like, design one on an empty board, keep several patterns, and print a chart for each board, at true size if you like."
+    },
+    {
+      "file": "src/big.html",
+      "code": "BIG",
+      "name": "Brick Image Generator",
+      "folder": "big",
+      "section": "Crafts"
+    },
+    {
+      "file": "src/tig.html",
+      "folder": "tig",
+      "section": "Crafts"
+    },
+    {
+      "file": "src/generator.html",
+      "code": "GEN",
+      "name": "HTML App Generator",
+      "tagline": "Make single-file apps like these: fill in a short spec, watch the app take shape, download it.",
+      "accent": "#3D4FB5",
+      "folder": "generator",
+      "section": "Websites"
+    },
+    {
+      "file": "src/miko.html",
+      "folder": "miko",
+      "code": "MIKO",
+      "name": "Miko Finds Hazel",
+      "tagline": "A cosy castle climb: big Miko the cat swats cracked blocks, eats a lot of snacks, finds pies and rescues his little sister Hazel. It saves itself, and the lives never run out.",
+      "accent": "#7A3FB0",
+      "section": "Games"
+    }
+  ],
+  "readme": [
+    "# aras-e2e-001",
+    "",
+    "An isolated copy of BIG (Brick Image Generator) from [web-mobile-apps](https://github.com/david-i-schwartz/web-mobile-apps), used for the ARAS-E2E-001 experiment in AI-assisted code review. This repository is not the live site; GitHub Pages is off. The live app is at https://david-i-schwartz.github.io/web-mobile-apps/big/.",
+    ""
+  ]
+}
