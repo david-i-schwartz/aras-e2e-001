@@ -29,3 +29,6 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: BIG smoke tests
         run: python3 tests/big_smoke.py .
+      - name: Ask before opening a project (BIG 1.3)
+        if: ${{ !cancelled() }}
+        run: python3 tests/big_confirm_open.py .

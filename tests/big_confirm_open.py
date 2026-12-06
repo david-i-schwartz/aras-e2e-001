@@ -2,8 +2,12 @@
 
 Usage: python3 tests/big_confirm_open.py SITE_DIR   (SITE_DIR holds the built big/ folder)
 Needs Python 3 and Playwright with Chromium. No network: the site is served on 127.0.0.1.
-Regression test for finding C1 on PR #4 (independent Claude review of ef05283): work done while the
-question was showing was replaced by Open it without being mentioned."""
+Regression tests from PR #4:
+- C1 (independent Claude review of ef05283): work done while the question showed was replaced by Open it unasked.
+- Codex P1 / N1 (0a9f18c): settings changed while the question showed were replaced unasked.
+- N2 (0a9f18c): edits that Redo could bring back were wiped without being named.
+- N3 (0a9f18c): the C1 case also changed the picture, so edits-only staleness went untested.
+- N5 (0a9f18c): a changed question was not announced; #projMsg (a live region) now says so."""
 import functools, http.server, json, os, struct, sys, tempfile, threading, zlib
 from playwright.sync_api import sync_playwright
 
@@ -88,6 +92,49 @@ with sync_playwright() as p:
     check('changed' in q and 'edit' in q, f'it asks again, naming the edits: {q!r}')
     if pg.is_visible('#projGo'): pg.click('#projGo'); pg.wait_for_timeout(400)
     check(stored_edits(pg) == 0 and 'Opened' in pg.inner_text('#projMsg'), 'a second Open it, on the up-to-date question, opens the project')
+    check(not errs, 'no console errors: ' + '; '.join(errs[:3]))
+    ctx.close()
+
+    def stored_dither(pg):
+        return pg.evaluate("() => (JSON.parse(localStorage.getItem('big:settings') || '{}').img || {}).dither")
+    def asked(pg): return pg.inner_text('#projAskQ') if pg.is_visible('#projAsk') else ''
+
+    print('== edits on the same picture while the question shows (N3)')
+    ctx, pg, errs = new_page(br, 1280, 900, 'light')
+    choose_picture(pg, PIC_A); open_project(pg)
+    for i in (1, 3, 6): paint(pg, i)
+    n = stored_edits(pg)
+    pg.click('#projGo'); pg.wait_for_timeout(400)
+    check(n > 0 and stored_edits(pg) == n, f'Open it keeps the {n} edits made on the same picture')
+    check('changed' in asked(pg) and 'edit' in asked(pg), f'and asks again, naming them: {asked(pg)!r}')
+    check('Not opened yet' in pg.inner_text('#projMsg'), 'the live message says it has not opened yet and why (N5)')
+    check(not errs, 'no console errors: ' + '; '.join(errs[:3]))
+    ctx.close()
+
+    print('== settings changed while the question shows (Codex P1 / N1)')
+    ctx, pg, errs = new_page(br, 390, 844, 'light')
+    choose_picture(pg, PIC_A); open_project(pg)
+    check('settings' in asked(pg), f'the question says the settings are replaced: {asked(pg)!r}')
+    before = stored_dither(pg)
+    pg.evaluate("""document.querySelector('[data-k="img.dither"]:not([aria-pressed="true"])').click()"""); pg.wait_for_timeout(400)
+    changed = stored_dither(pg)
+    check(changed != before, f'dithering changed while the question shows ({before} to {changed})')
+    pg.click('#projGo'); pg.wait_for_timeout(400)
+    check(stored_dither(pg) == changed, 'Open it does not replace the changed setting')
+    check('changed' in asked(pg), f'it asks again: {asked(pg)!r}')
+    check(not errs, 'no console errors: ' + '; '.join(errs[:3]))
+    ctx.close()
+
+    print('== edits that Redo could bring back (N2)')
+    ctx, pg, errs = new_page(br, 1280, 900, 'dark')
+    choose_picture(pg, PIC_A)
+    for i in (1, 3): paint(pg, i)
+    while not pg.locator('#undo').is_disabled(): pg.click('#undo'); pg.wait_for_timeout(100)
+    check(stored_edits(pg) == 0 and not pg.locator('#redo').is_disabled(), 'every edit undone, Redo can bring them back')
+    open_project(pg)
+    check('redo' in asked(pg), f'the question names the edits Redo could bring back: {asked(pg)!r}')
+    pg.click('#projKeep'); pg.click('#redo'); pg.wait_for_timeout(200)
+    check(stored_edits(pg) > 0, 'after Keep what I have, Redo still brings an edit back')
     check(not errs, 'no console errors: ' + '; '.join(errs[:3]))
     ctx.close()
     br.close()
