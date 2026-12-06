@@ -295,10 +295,17 @@ with sync_playwright() as p:
     ctx.close()
 
     ctx, pg, errs = new_page(br, 380, 844, 'light')
-    pg.evaluate(SLOW_IMG, 300); pg.evaluate(SLOW_READ)
-    pg.evaluate(PASTE, BROKEN_URL)                              # an older picture that will fail to decode at 300 ms
+    # hold the first <img> load until the test releases it, so the older picture's error comes
+    # after the newer picture has started loading, however slow the runner is
+    pg.evaluate("""() => { const set = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src').set; let held = false;
+        Object.defineProperty(HTMLImageElement.prototype, 'src', { configurable: true,
+          get() { return this.getAttribute('src') || '' },
+          set(v) { if (held) return set.call(this, v); held = true; window.releaseOld = () => set.call(this, v) } }) }""")
+    pg.evaluate(SLOW_READ)
+    pg.evaluate(PASTE, BROKEN_URL)                              # an older picture that will fail to decode, held
     pg.locator('input.fileIn').first.set_input_files(PIC_B)     # a newer picture, still being read for 1.5 s
-    pg.wait_for_timeout(700)
+    check(pg.evaluate("typeof window.releaseOld") == 'function' and 'Loading' in pg.inner_text('#imgMsg'), 'setup: the older picture is held and the newer one is loading')
+    pg.evaluate("window.releaseOld()"); pg.wait_for_timeout(400)   # now the older picture fails
     check('Loading' in pg.inner_text('#imgMsg'), f'an error from the older picture does not replace the newer one\'s message: {pg.inner_text("#imgMsg")!r}')
     open_project(pg)
     check('still loading' in asked(pg), f'an error from the older picture does not clear the newer one\'s loading mark: {asked(pg)!r}')
@@ -308,11 +315,12 @@ with sync_playwright() as p:
     ctx, pg, errs = new_page(br, 380, 844, 'light')
     pg.evaluate("""() => { const read = FileReader.prototype.readAsDataURL; let n = 0;
         FileReader.prototype.readAsDataURL = function (f) { const me = this;
-          if (n++ === 0) setTimeout(() => me.onerror && me.onerror(new ProgressEvent('error')), 300);   // the first read fails at 300 ms
+          if (n++ === 0) window.failOld = () => me.onerror && me.onerror(new ProgressEvent('error'));   // the first read fails when the test says
           else setTimeout(() => read.call(me, f), 1500) } }""")
     pg.locator('input.fileIn').first.set_input_files(PIC_A)
     pg.locator('input.fileIn').first.set_input_files(PIC_B)
-    pg.wait_for_timeout(700)
+    check(pg.evaluate("typeof window.failOld") == 'function' and 'Loading' in pg.inner_text('#imgMsg'), 'setup: the older read is held and the newer one is loading')
+    pg.evaluate("window.failOld()"); pg.wait_for_timeout(400)
     check('Loading' in pg.inner_text('#imgMsg'), f'a read error from the older file does not replace the newer one\'s message: {pg.inner_text("#imgMsg")!r}')
     open_project(pg)
     check('still loading' in asked(pg), f'a read error from the older file does not clear the newer one\'s loading mark: {asked(pg)!r}')
