@@ -11,7 +11,11 @@ Regression tests from PR #4:
 - D1 (c1c7e14): a picture chosen while asking, still loading at Open it, landed on the opened project.
 - D2 (c1c7e14): opening a fold, changing the view or tapping a legend colour made it ask again.
 - D3 (c1c7e14): settings with no picture, and a name typed while asking, were replaced unasked.
-- D4 (c1c7e14): weaker code passed (picture-only work, no focus move, no group label, 390 px only)."""
+- D4 (c1c7e14): weaker code passed (picture-only work, no focus move, no group label, 390 px only).
+- E1 (adf9cca): a typed name alone was replaced without asking.
+- E2, E3, E5 (adf9cca): part outlines made it ask again; paper size, which changes the build sheets, did not;
+  the look-around test covered only 3 of the left-out settings.
+- E4 (adf9cca): a picture chosen just before the question, still loading at Open it, was not covered."""
 import base64, functools, http.server, json, os, re, struct, sys, tempfile, threading, zlib
 from playwright.sync_api import sync_playwright
 
@@ -150,8 +154,13 @@ with sync_playwright() as p:
     pg.evaluate("document.getElementById('partsBox').open = !document.getElementById('partsBox').open"); pg.wait_for_timeout(150)
     pg.click('button[data-k="view"][data-v="code"]'); pg.wait_for_timeout(150)
     pg.locator('#legend .crow').first.click(); pg.wait_for_timeout(150)
+    for box in ('fade', 'labels', 'joinLines'):  # display switches (E2, E5)
+        pg.evaluate("id => { const f = document.getElementById(id); f.checked = !f.checked; f.dispatchEvent(new Event('change', {bubbles: true})) }", box)
+    pg.evaluate("""() => { document.querySelector('[data-k="tap"][data-v="mark"]').click(); document.querySelector('[data-k="tap"][data-v="edit"]').click();
+                          document.querySelector('[data-k="ed.tool"][data-v="fill"]').click(); document.querySelector('[data-k="tap"][data-v="inspect"]').click() }""")
+    pg.wait_for_timeout(150)
     if pg.is_visible('#projGo'): pg.click('#projGo'); pg.wait_for_timeout(400)
-    check(not pg.is_visible('#projAsk') and 'Opened' in pg.inner_text('#projMsg'), 'after a fold, a view and a legend colour, Open it opens at once')
+    check(not pg.is_visible('#projAsk') and 'Opened' in pg.inner_text('#projMsg'), 'after a fold, a view, a legend colour, fade, labels, outlines, tap mode and tool, Open it opens at once')
     check(not errs, 'no console errors: ' + '; '.join(errs[:3]))
     ctx.close()
 
@@ -188,6 +197,44 @@ with sync_playwright() as p:
     check(pg.input_value('#projName') == 'My castle' and 'name' in asked(pg), f'a name typed while asking is not replaced; it asks again: {asked(pg)!r}')
     check(not errs, 'no console errors: ' + '; '.join(errs[:3]))
     ctx.close()
+
+    print('== paper size changes the build sheets, so it counts (E3)')
+    ctx, pg, errs = new_page(br, 1280, 900, 'light')
+    choose_picture(pg, PIC_A); open_project(pg)
+    pg.evaluate("""document.querySelector('[data-k="paper"]:not([aria-pressed="true"])').click()"""); pg.wait_for_timeout(150)
+    paper = pg.evaluate("JSON.parse(localStorage.getItem('big:settings') || '{}').paper")
+    if pg.is_visible('#projGo'): pg.click('#projGo'); pg.wait_for_timeout(400)
+    check('changed' in asked(pg) and pg.evaluate("JSON.parse(localStorage.getItem('big:settings') || '{}').paper") == paper,
+          f'changing the paper size while asking makes it ask again and keeps {paper}')
+    check(not errs, 'no console errors: ' + '; '.join(errs[:3]))
+    ctx.close()
+
+    print('== a typed name alone is work (E1)')
+    ctx, pg, errs = new_page(br, 380, 844, 'light')
+    pg.fill('#projName', 'My castle'); pg.dispatch_event('#projName', 'change')
+    open_project(pg)
+    check('name' in asked(pg) and pg.input_value('#projName') == 'My castle', f'with only a name typed, it asks first: {asked(pg)!r}')
+    check(not errs, 'no console errors: ' + '; '.join(errs[:3]))
+    ctx.close()
+
+    print('== a picture chosen just before the question, still loading at Open it (E4)')
+    json.dump({'app': 'BIG', 'name': 'Other One', 'settings': {'img': {'sampling': 'median'}}, 'edits': {}, 'image': None}, open(PROJ, 'w'))
+    ctx, pg, errs = new_page(br, 1280, 900, 'light')
+    choose_picture(pg, PIC_A)
+    # make picture reading take 1.5 s, so the question is asked, and answered, while the picture is still loading
+    pg.evaluate("""() => { const read = FileReader.prototype.readAsDataURL;
+        FileReader.prototype.readAsDataURL = function (f) { setTimeout(() => read.call(this, f), 1500) } }""")
+    pg.locator('input.fileIn').last.set_input_files(PIC_B)
+    open_project(pg)
+    check(pg.is_visible('#projAsk'), 'it asks while the new picture is still loading')
+    pg.click('#projGo'); pg.wait_for_timeout(400)
+    check('Opened' in pg.inner_text('#projMsg'), 'Open it opens the project')
+    pg.wait_for_timeout(2500)
+    sampling = pg.evaluate("(JSON.parse(localStorage.getItem('big:settings') || '{}').img || {}).sampling")
+    check(pg.is_visible('#empty') and sampling == 'median', f'the picture still loading is dropped and does not land on the opened project (sampling {sampling})')
+    check(not errs, 'no console errors: ' + '; '.join(errs[:3]))
+    ctx.close()
+    json.dump({'app': 'BIG', 'name': 'Other One', 'settings': {}, 'edits': {}, 'image': None}, open(PROJ, 'w'))
     br.close()
 
 print('\nAll checks passed.' if not fails else f'\n{len(fails)} checks failed.')

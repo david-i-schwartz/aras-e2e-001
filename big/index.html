@@ -1845,14 +1845,15 @@ $('projIn').addEventListener('change',e=>{
 });
 /* opening replaces the picture, settings, edits and undo and redo history, so when there is work on screen it asks first, on the page */
 let pendingProject=null,askedFor='';
-/* the settings that shape the mosaic; views, folds, tools and paper size are left out, so looking around never counts as changed work */
-const VIEW_KEYS=['paper','tap','view','fade','labels','iso','ed','ui'];
-const mosaicSettings=s=>{const c=Object.assign({},s);VIEW_KEYS.forEach(k=>delete c[k]);return JSON.stringify(c)};
+/* the settings that shape the mosaic or its build sheets; views, folds, tools and part outlines are left out,
+   so looking around never counts as changed work. Paper size stays in: it changes the printed build sheets */
+const VIEW_KEYS=['tap','view','fade','labels','iso','ed','ui'];
+const mosaicSettings=s=>{const c=clone(s);VIEW_KEYS.forEach(k=>delete c[k]);if(c.join)delete c.join.lines;return JSON.stringify(c)};
 const DEFAULT_MOSAIC=mosaicSettings(tidy());
 /* what is on screen; if it changes while the question shows, Open it asks again instead of opening.
    loadSeq counts pictures chosen, so one chosen but still loading counts as a change too */
 const workNow=()=>[srcUrl,mosaicSettings(st),JSON.stringify(E),undoStack.length,redoStack.length,loadSeq,$('projName').value.trim()].join('|');
-const hasWork=()=>!!(srcImg||editCount()||undoStack.length||redoStack.length||mosaicSettings(st)!==DEFAULT_MOSAIC);
+const hasWork=()=>!!(srcImg||editCount()||undoStack.length||redoStack.length||mosaicSettings(st)!==DEFAULT_MOSAIC||$('projName').value.trim());
 function hideAsk(){pendingProject=null;askedFor='';$('projAsk').hidden=true;txt('projAskQ','')}
 function askBeforeOpen(o,changed){
   const n=editCount(),name=typeof o.name==='string'&&o.name.trim()?o.name.trim().slice(0,60):'this project';
