@@ -27,6 +27,8 @@ Rules:
 - Reviewer findings are kept exactly as written ('raw'). A reviewer file that isn't an object with a
   "findings" list is listed whole as one finding to check by hand, never skipped.
 - "possible_duplicate_of" is a hint: same file, lines within 5, from a different source. A person decides.
+- If Codex's review state says it has findings on SHA but none are listed on SHA, that is listed as a finding.
+- A person or reviewer named "ci" or "codex" is shown as user:NAME or reviewer:NAME, never as CI or Codex.
 - The count is split: findings on SHA, findings on older commits, and comments that name no commit.
   A thread reply carries its thread's first commit, so a reply is dated by when it was posted: after the
   SHA was committed counts as on SHA.
@@ -63,8 +65,15 @@ def is_codex(user):
     return user.get('type') == 'Bot' and 'codex' in user.get('login', '').lower()
 
 
+RESERVED_SOURCES = ('ci', 'codex')
+
+
 def who(user):
-    return 'codex' if is_codex(user) else user.get('login', '?')
+    """The source label. A person whose login is a reserved label ('ci', 'codex') is shown as user:LOGIN."""
+    if is_codex(user):
+        return 'codex'
+    login = user.get('login', '?')
+    return f'user:{login}' if login.lower() in RESERVED_SOURCES else login
 
 
 def is_own(user, body, owner):
@@ -129,8 +138,15 @@ def reviewer_items(path):
     if not isinstance(found, list):
         return by_hand('has no "findings" list, so nothing in it could be read as findings', data)
     name = str(data.get('reviewer') or 'claude')
+    if name.lower() in RESERVED_SOURCES:
+        name = f'reviewer:{name}'
     commit = str(data.get('commit') or '')[:7]
     items = []
+    extra = {k: v for k, v in data.items() if k not in ('reviewer', 'commit', 'findings')}
+    if extra:  # anything else the reviewer wrote at the top level is listed, not dropped
+        items.append({'source': name, 'id': f'{name}:{base}:other', 'commit': commit,
+                      'title': f'reviewer file {base} has more than its findings list ({", ".join(sorted(extra))})',
+                      'raw': extra, 'is_finding': True, 'note': 'check this file by hand'})
     for n, f in enumerate(found, 1):
         if not isinstance(f, dict) or 'raw_text' in f:
             t = str(f.get('raw_text') if isinstance(f, dict) else f)
@@ -150,7 +166,7 @@ def collect(repo, pr, sha, claude_files):
     items = []
     for c in gh(f'repos/{repo}/commits/{sha}/check-runs?per_page=100')['check_runs']:
         done = c['status'] == 'completed'
-        items.append({'source': 'ci', 'id': f'CI:{c["id"]}', 'commit': sha[:7], 'title': c['name'], 'status': c['status'],
+        items.append({'source': 'ci', 'is_check': True, 'id': f'CI:{c["id"]}', 'commit': sha[:7], 'title': c['name'], 'status': c['status'],
                       'conclusion': c['conclusion'], 'pending': not done,
                       'note': None if done else f'pending ({c["status"]}): not finished',
                       'is_finding': done and c['conclusion'] not in ('success', 'skipped', 'neutral')})
@@ -203,25 +219,36 @@ def where_found(item, sha, head_time):
 
 
 def head_time(repo, sha):
+    """The head commit's time, or None when it can't be read (build() then warns and flags the list incomplete)."""
     try:
         return gh(f'repos/{repo}/commits/{sha}')['commit']['committer']['date']
     except Exception:
         return None
 
 
-def codex_pending(items, sha):
-    """Reasons Codex is not shown as done with SHA. Empty only when the newest Codex review state (by update
-    time, then comment id) shows both reviews completed on SHA. No state at all is a reason too."""
+def latest_codex_state(items):
+    """The newest Codex review state (by update time, then comment id) as a dict, or (None, reason)."""
     states = sorted((i for i in items if i.get('codex_state')), key=lambda i: (i.get('updated') or '', i.get('num') or 0))
     if not states:
-        return ['no Codex review state found yet']
+        return None, 'no Codex review state found yet'
     try:
         state = json.loads(states[-1]['codex_state'])
     except ValueError:
-        return ['the latest Codex review state could not be read']
+        state = None
+    if not isinstance(state, dict):
+        return None, 'the latest Codex review state could not be read'
+    return state, None
+
+
+def codex_pending(items, sha):
+    """Reasons Codex is not shown as done with SHA. Empty only when the newest Codex review state shows both
+    reviews completed on SHA. No state at all is a reason too."""
+    state, why = latest_codex_state(items)
+    if state is None:
+        return [why]
     out = []
     for kind in ('code_review', 'security_review'):
-        r = state.get(kind) or {}
+        r = state.get(kind) if isinstance(state.get(kind), dict) else {}
         if not str(r.get('commit_sha') or '').startswith(sha[:7]):
             out.append(f'Codex {kind.replace("_", " ")} has not started on {sha[:7]}')
         elif r.get('status') != 'completed':
@@ -245,10 +272,22 @@ def build(repo, pr, sha, claude_files):
                     break
     findings = [i for i in items if i['is_finding']]
     counts = {k: sum(1 for i in findings if i['on'] == k) for k in ('head', 'older', 'no commit')}
-    pending = [i['title'] for i in items if i.get('pending')]
-    if not any(i['source'] == 'ci' for i in items):
+    pending = [i['title'] for i in items if i.get('is_check') and i.get('pending')]
+    if not any(i.get('is_check') for i in items):
         pending.append(f'no check runs yet on {sha[:7]}')
     codex = codex_pending(items, sha)
+    if when is None:
+        codex.append(f'the time of {sha[:7]} could not be read, so replies may be counted as older')
+    # Codex says it has findings on SHA but none are listed on SHA: list that, so it is not lost
+    state, _ = latest_codex_state(items)
+    codex_on_head = sum(1 for i in findings if i['source'] == 'codex' and i['on'] == 'head')
+    for kind in ('code_review', 'security_review'):
+        r = state.get(kind) if state and isinstance(state.get(kind), dict) else {}
+        if str(r.get('commit_sha') or '').startswith(sha[:7]) and r.get('has_any_findings') is True and not codex_on_head:
+            items.append({'source': 'codex', 'id': f'CODEX:{kind}', 'n': len(items) + 1, 'on': 'head', 'commit': sha[:7],
+                          'title': f'Codex {kind.replace("_", " ")} says it has findings on {sha[:7]}, but none are listed here',
+                          'is_finding': True, 'note': 'check the pull request by hand'})
+            findings.append(items[-1]); counts['head'] += 1
     # complete only with positive evidence: check runs exist and all finished, and Codex shows both reviews done on SHA
     return {'repo': repo, 'pr': int(pr), 'sha': sha, 'findings': len(findings), 'findings_by_commit': counts,
             'incomplete': bool(pending or codex), 'pending_checks': pending,
