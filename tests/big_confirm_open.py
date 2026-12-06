@@ -1,0 +1,143 @@
+"""BIG 1.3: ask before an opened project replaces the work on screen.
+
+Usage: python3 tests/big_confirm_open.py SITE_DIR   (SITE_DIR holds the built big/ folder)
+Needs Python 3 and Playwright with Chromium. No network: the site is served on 127.0.0.1.
+Regression tests from PR #4:
+- C1 (independent Claude review of ef05283): work done while the question showed was replaced by Open it unasked.
+- Codex P1 / N1 (0a9f18c): settings changed while the question showed were replaced unasked.
+- N2 (0a9f18c): edits that Redo could bring back were wiped without being named.
+- N3 (0a9f18c): the C1 case also changed the picture, so edits-only staleness went untested.
+- N5 (0a9f18c): a changed question was not announced; #projMsg (a live region) now says so."""
+import functools, http.server, json, os, struct, sys, tempfile, threading, zlib
+from playwright.sync_api import sync_playwright
+
+SITE = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else '.')
+fails = []
+def check(ok, what):
+    print(('  ok   ' if ok else '  FAIL ') + what)
+    if not ok: fails.append(what)
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=SITE))
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+URL = f'http://127.0.0.1:{srv.server_address[1]}/big/'
+
+def png(w, h, b):
+    raw = b''.join(b'\0' + bytes(v for x in range(w) for v in (x * 255 // (w - 1), y * 255 // (h - 1), b)) for y in range(h))
+    ch = lambda t, d: struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d) & 0xffffffff)
+    return b'\x89PNG\r\n\x1a\n' + ch(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0)) + ch(b'IDAT', zlib.compress(raw)) + ch(b'IEND', b'')
+TMP = tempfile.mkdtemp()
+PIC_A, PIC_B = os.path.join(TMP, 'a.png'), os.path.join(TMP, 'b.png')
+open(PIC_A, 'wb').write(png(64, 48, 128)); open(PIC_B, 'wb').write(png(40, 40, 10))
+PROJ = os.path.join(TMP, 'other.big.json')
+json.dump({'app': 'BIG', 'name': 'Other One', 'settings': {}, 'edits': {}, 'image': None}, open(PROJ, 'w'))
+
+def new_page(br, w, h, scheme):
+    ctx = br.new_context(viewport={'width': w, 'height': h}, color_scheme=scheme)
+    pg = ctx.new_page(); errs = []
+    pg.on('console', lambda m: m.type == 'error' and errs.append(m.text)); pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.goto(URL); return ctx, pg, errs
+def choose_picture(pg, path):
+    pg.locator('input.fileIn').first.set_input_files(path) if pg.locator('#empty').is_visible() else pg.locator('input.fileIn').last.set_input_files(path)
+    pg.wait_for_function("() => !document.getElementById('partsBox').hidden && document.querySelectorAll('#partsList tbody tr').length > 0", timeout=20000)
+    pg.wait_for_timeout(300)
+def parts(pg): return pg.inner_text('#partsList')
+def stored_edits(pg):
+    return pg.evaluate("() => { const e = JSON.parse(localStorage.getItem('big:edits') || '{}'); return ['col','sty','dep'].reduce((n,k) => n + Object.keys(e[k] || {}).length, 0) }")
+def paint(pg, i):
+    pg.click('button[data-k="tap"][data-v="edit"]'); pg.click('button[data-k="ed.tool"][data-v="paint"]')
+    pg.locator('#paintSw [data-pc]').nth(5).click()
+    b = pg.locator('#board').bounding_box(); pg.mouse.click(b['x'] + 10 + i * 12, b['y'] + 10 + i * 12); pg.wait_for_timeout(150)
+def open_project(pg):
+    pg.set_input_files('#projIn', PROJ); pg.wait_for_timeout(300)
+
+with sync_playwright() as p:
+    br = p.chromium.launch()
+    for w, h, scheme in ((390, 844, 'light'), (1280, 900, 'dark')):
+        print(f'== asks first, {w} x {h} {scheme}')
+        ctx, pg, errs = new_page(br, w, h, scheme)
+        open_project(pg)
+        check(not pg.is_visible('#projAsk') and 'Opened' in pg.inner_text('#projMsg'), 'with nothing on screen it opens without asking')
+        choose_picture(pg, PIC_A); before = parts(pg)
+        open_project(pg)
+        q = pg.inner_text('#projAskQ') if pg.is_visible('#projAsk') else ''
+        check(bool(q), 'with a picture on screen it asks first')
+        check('Other One' in q and 'the picture' in q, f'the question names the file and what would be replaced: {q!r}')
+        check(pg.evaluate('document.activeElement.id') == 'projKeep', 'focus moves to Keep what I have')
+        check(parts(pg) == before, 'nothing changes while it asks')
+        for b in ('#projKeep', '#projGo'):
+            bb = pg.locator(b).bounding_box(); check(bb['width'] >= 44 and bb['height'] >= 44, f'{b} is at least 44 x 44')
+        check(pg.evaluate('document.documentElement.scrollWidth <= innerWidth'), 'no sideways scrolling')
+        pg.click('#projKeep')
+        check(not pg.is_visible('#projAsk') and parts(pg) == before and 'Nothing was opened' in pg.inner_text('#projMsg'), 'Keep what I have leaves the mosaic alone and says so')
+        open_project(pg); pg.keyboard.press('Escape')
+        check(not pg.is_visible('#projAsk') and parts(pg) == before, 'Escape is the same as Keep what I have')
+        open_project(pg); pg.click('#projGo'); pg.wait_for_timeout(400)
+        check('Opened' in pg.inner_text('#projMsg') and pg.input_value('#projName') == 'Other One' and pg.is_visible('#empty'), 'Open it opens the project')
+        check(not errs, 'no console errors: ' + '; '.join(errs[:3]))
+        ctx.close()
+
+    print('== work done while the question shows is not replaced unasked (finding C1)')
+    ctx, pg, errs = new_page(br, 1280, 900, 'light')
+    choose_picture(pg, PIC_A); open_project(pg)
+    check(pg.is_visible('#projAsk'), 'it asks first')
+    choose_picture(pg, PIC_B)
+    for i in (1, 3, 6): paint(pg, i)
+    n = stored_edits(pg)
+    check(n > 0, f'{n} edits made while the question shows')
+    pg.click('#projGo'); pg.wait_for_timeout(400)
+    check(stored_edits(pg) == n, 'Open it does not replace edits the question never mentioned')
+    q = pg.inner_text('#projAskQ') if pg.is_visible('#projAsk') else ''
+    check('changed' in q and 'edit' in q, f'it asks again, naming the edits: {q!r}')
+    if pg.is_visible('#projGo'): pg.click('#projGo'); pg.wait_for_timeout(400)
+    check(stored_edits(pg) == 0 and 'Opened' in pg.inner_text('#projMsg'), 'a second Open it, on the up-to-date question, opens the project')
+    check(not errs, 'no console errors: ' + '; '.join(errs[:3]))
+    ctx.close()
+
+    def stored_dither(pg):
+        return pg.evaluate("() => (JSON.parse(localStorage.getItem('big:settings') || '{}').img || {}).dither")
+    def asked(pg): return pg.inner_text('#projAskQ') if pg.is_visible('#projAsk') else ''
+
+    print('== edits on the same picture while the question shows (N3)')
+    ctx, pg, errs = new_page(br, 1280, 900, 'light')
+    choose_picture(pg, PIC_A); open_project(pg)
+    for i in (1, 3, 6): paint(pg, i)
+    n = stored_edits(pg)
+    pg.click('#projGo'); pg.wait_for_timeout(400)
+    check(n > 0 and stored_edits(pg) == n, f'Open it keeps the {n} edits made on the same picture')
+    check('changed' in asked(pg) and 'edit' in asked(pg), f'and asks again, naming them: {asked(pg)!r}')
+    check('Not opened yet' in pg.inner_text('#projMsg'), 'the live message says it has not opened yet and why (N5)')
+    check(not errs, 'no console errors: ' + '; '.join(errs[:3]))
+    ctx.close()
+
+    print('== settings changed while the question shows (Codex P1 / N1)')
+    ctx, pg, errs = new_page(br, 390, 844, 'light')
+    choose_picture(pg, PIC_A); open_project(pg)
+    check('settings' in asked(pg), f'the question says the settings are replaced: {asked(pg)!r}')
+    before = stored_dither(pg)
+    pg.evaluate("""document.querySelector('[data-k="img.dither"]:not([aria-pressed="true"])').click()"""); pg.wait_for_timeout(400)
+    changed = stored_dither(pg)
+    check(changed != before, f'dithering changed while the question shows ({before} to {changed})')
+    pg.click('#projGo'); pg.wait_for_timeout(400)
+    check(stored_dither(pg) == changed, 'Open it does not replace the changed setting')
+    check('changed' in asked(pg), f'it asks again: {asked(pg)!r}')
+    check(not errs, 'no console errors: ' + '; '.join(errs[:3]))
+    ctx.close()
+
+    print('== edits that Redo could bring back (N2)')
+    ctx, pg, errs = new_page(br, 1280, 900, 'dark')
+    choose_picture(pg, PIC_A)
+    for i in (1, 3): paint(pg, i)
+    while not pg.locator('#undo').is_disabled(): pg.click('#undo'); pg.wait_for_timeout(100)
+    check(stored_edits(pg) == 0 and not pg.locator('#redo').is_disabled(), 'every edit undone, Redo can bring them back')
+    open_project(pg)
+    check('redo' in asked(pg), f'the question names the edits Redo could bring back: {asked(pg)!r}')
+    pg.click('#projKeep'); pg.click('#redo'); pg.wait_for_timeout(200)
+    check(stored_edits(pg) > 0, 'after Keep what I have, Redo still brings an edit back')
+    check(not errs, 'no console errors: ' + '; '.join(errs[:3]))
+    ctx.close()
+    br.close()
+
+print('\nAll checks passed.' if not fails else f'\n{len(fails)} checks failed.')
+sys.exit(1 if fails else 0)
