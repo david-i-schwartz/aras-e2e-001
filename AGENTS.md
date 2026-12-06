@@ -19,6 +19,7 @@ An isolated copy of BIG (Brick Image Generator) from [web-mobile-apps](https://g
 - Every change goes through a pull request. Nobody pushes to `main`.
 - After changing `src/`, build, then commit the source and the built files together. `git status` must show only the files you meant to change.
 - Checks run on every pull request (`.github/workflows/audit.yml`): the built site matches its sources, phone and tablet checks, house rules, CodeQL, Gitleaks and zizmor.
+- The full review loop (CI, Codex, an independent Claude reviewer, bounded repair, the owner's merge) is written down in `aras/RUNBOOK.md`.
 
 ## For AI reviewers
 
