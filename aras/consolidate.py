@@ -20,9 +20,12 @@ Rules:
 - Every other comment, thread reply and review summary counts as a finding to classify, with its whole
   text kept, because a person or bot may report a defect there instead of on a line. A "Request changes"
   review counts even with no text.
-- The list is flagged incomplete, with a warning, while a check is still running, or while Codex's last
-  review state shows a review still running or not yet started on SHA.
-- A reviewer file in the wrong shape is not skipped: each entry it can't read as a finding is listed as one.
+- The list is complete only with positive evidence: check runs exist on SHA and all have finished, and the
+  newest Codex review state shows both its reviews completed on SHA. Otherwise it is flagged incomplete,
+  with a warning saying why (no check runs yet, a check still running, no Codex state yet, Codex still
+  running or not started on SHA).
+- Reviewer findings are kept exactly as written ('raw'). A reviewer file that isn't an object with a
+  "findings" list is listed whole as one finding to check by hand, never skipped.
 - "possible_duplicate_of" is a hint: same file, lines within 5, from a different source. A person decides.
 - The count is split: findings on SHA, findings on older commits, and comments that name no commit.
   A thread reply carries its thread's first commit, so a reply is dated by when it was posted: after the
@@ -102,32 +105,43 @@ def first_line(text):
 
 
 def reviewer_items(path):
-    """Items from one reviewer JSON file. Anything that isn't a well-formed finding is listed, not skipped."""
+    """Items from one reviewer JSON file (see aras/reviewer-prompt.md for the shape).
+
+    Each finding keeps the object exactly as the reviewer wrote it, in 'raw'; the named fields are copies for
+    sorting and printing. A file is read only when it is an object whose "findings" is a list (or an object
+    keyed by finding id). Any other file, including one that is valid JSON in another shape, is listed whole
+    as one finding to check by hand. A list entry that isn't an object is listed as written."""
     base = os.path.basename(path)
+    def by_hand(why, raw):
+        return [{'source': 'claude', 'id': f'claude:{base}', 'commit': '', 'title': f'reviewer file {base}: {why}',
+                 'raw': raw, 'is_finding': True, 'note': 'check this file by hand'}]
     try:
-        data = json.load(open(path))
-    except (OSError, ValueError) as e:
-        return [{'source': 'claude', 'id': f'claude:{base}', 'commit': '', 'title': f'reviewer file could not be read: {e}',
-                 'is_finding': True, 'note': 'check this file by hand'}]
-    if not isinstance(data, dict):
-        data = {'findings': data}
+        text = open(path, encoding='utf-8').read()
+    except OSError as e:
+        return by_hand(f'could not be read ({e})', None)
+    try:
+        data = json.loads(text)
+    except ValueError as e:
+        return by_hand(f'is not JSON ({e})', text)
+    found = data.get('findings') if isinstance(data, dict) else None
+    if isinstance(found, dict):  # keyed by id
+        found = [dict(v, id=v.get('id', k)) if isinstance(v, dict) else {'id': k, 'raw_text': v} for k, v in found.items()]
+    if not isinstance(found, list):
+        return by_hand('has no "findings" list, so nothing in it could be read as findings', data)
     name = str(data.get('reviewer') or 'claude')
     commit = str(data.get('commit') or '')[:7]
-    found = data.get('findings') or []
-    if isinstance(found, dict):  # keyed by id
-        found = [dict(v, id=v.get('id', k)) if isinstance(v, dict) else {'id': k, 'title': str(v)} for k, v in found.items()]
-    elif not isinstance(found, list):
-        found = [found]
     items = []
     for n, f in enumerate(found, 1):
-        if not isinstance(f, dict):
-            items.append({'source': name, 'id': f'{name}:#{n}', 'commit': commit, 'title': first_line(str(f)) or str(f),
-                          'detail': str(f), 'is_finding': True, 'note': 'written as text, not a finding object'})
+        if not isinstance(f, dict) or 'raw_text' in f:
+            t = str(f.get('raw_text') if isinstance(f, dict) else f)
+            items.append({'source': name, 'id': f'{name}:{f.get("id") if isinstance(f, dict) else "#" + str(n)}', 'commit': commit,
+                          'title': first_line(t) or t, 'detail': t, 'raw': f, 'is_finding': True,
+                          'note': 'written as text, not a finding object'})
             continue
         items.append({'source': name, 'id': f'{name}:{f.get("id", "#" + str(n))}', 'commit': commit,
                       'file': f.get('file'), 'line': as_line(f.get('line')), 'line_as_written': f.get('line'),
-                      'severity': f.get('severity'), 'kind': f.get('kind'), 'title': f.get('title'),
-                      'detail': f.get('detail'), 'reproduction': f.get('reproduction'), 'is_finding': True})
+                      'severity': f.get('severity'), 'kind': f.get('kind'), 'title': f.get('title') or first_line(json.dumps(f)),
+                      'detail': f.get('detail'), 'reproduction': f.get('reproduction'), 'raw': f, 'is_finding': True})
     return items
 
 
@@ -153,7 +167,8 @@ def collect(repo, pr, sha, claude_files):
         user, body = c['user'], c['body']
         state = re.search(r'codex-review-state:v1 (.*?) -->', body) if is_codex(user) else None
         note = note_for(user, body, owner)
-        items.append({'source': who(user), 'id': f'IC:{c["id"]}', 'posted': c.get('created_at'), 'commit': '', 'title': first_line(body) or 'comment',
+        items.append({'source': who(user), 'id': f'IC:{c["id"]}', 'num': c['id'], 'posted': c.get('created_at'),
+                      'updated': c.get('updated_at') or c.get('created_at'), 'commit': '', 'title': first_line(body) or 'comment',
                       'codex_state': state[1].replace('&#123;', '{').replace('&#125;', '}') if state else None,
                       'detail': body, 'url': c['html_url'], 'is_finding': note is None,
                       'note': note or 'to classify: a comment, not a line finding'})
@@ -195,14 +210,15 @@ def head_time(repo, sha):
 
 
 def codex_pending(items, sha):
-    """Reasons the latest Codex review state says Codex is not done with SHA (empty when done or absent)."""
-    states = [i for i in items if i.get('codex_state')]
+    """Reasons Codex is not shown as done with SHA. Empty only when the newest Codex review state (by update
+    time, then comment id) shows both reviews completed on SHA. No state at all is a reason too."""
+    states = sorted((i for i in items if i.get('codex_state')), key=lambda i: (i.get('updated') or '', i.get('num') or 0))
     if not states:
-        return []
+        return ['no Codex review state found yet']
     try:
         state = json.loads(states[-1]['codex_state'])
     except ValueError:
-        return ['Codex review state could not be read']
+        return ['the latest Codex review state could not be read']
     out = []
     for kind in ('code_review', 'security_review'):
         r = state.get(kind) or {}
@@ -229,10 +245,13 @@ def build(repo, pr, sha, claude_files):
                     break
     findings = [i for i in items if i['is_finding']]
     counts = {k: sum(1 for i in findings if i['on'] == k) for k in ('head', 'older', 'no commit')}
-    pending = [i for i in items if i.get('pending')]
-    codex = codex_pending([i for i in sorted(items, key=lambda i: i['id']) if i['id'].startswith('IC:')], sha)
+    pending = [i['title'] for i in items if i.get('pending')]
+    if not any(i['source'] == 'ci' for i in items):
+        pending.append(f'no check runs yet on {sha[:7]}')
+    codex = codex_pending(items, sha)
+    # complete only with positive evidence: check runs exist and all finished, and Codex shows both reviews done on SHA
     return {'repo': repo, 'pr': int(pr), 'sha': sha, 'findings': len(findings), 'findings_by_commit': counts,
-            'incomplete': bool(pending or codex), 'pending_checks': [i['title'] for i in pending],
+            'incomplete': bool(pending or codex), 'pending_checks': pending,
             'pending_reviews': codex, 'items': items}
 
 
@@ -251,7 +270,7 @@ def main():
     k = result['findings_by_commit']
     print(f'\n{k["head"]} finding(s) on {sha[:7]}, {k["older"]} on older commits, {k["no commit"]} in comments that name no commit.')
     if result['pending_checks']:
-        print(f'WARNING: {len(result["pending_checks"])} check(s) not finished ({", ".join(result["pending_checks"])}).')
+        print(f'WARNING: CI not done: {", ".join(result["pending_checks"])}.')
     for reason in result['pending_reviews']:
         print(f'WARNING: {reason}.')
     if result['incomplete']:

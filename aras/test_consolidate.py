@@ -236,7 +236,8 @@ canned(checks=[check_run(1)], issues=[state_comment(20, 'completed', 'completed'
 res = c.build(R, '1', 'abc1234full', [])
 check(res['incomplete'] and 'not started' in ' '.join(res['pending_reviews']), f'a state for an older commit: {res["pending_reviews"]}')
 canned(checks=[check_run(1)], issues=[ic(21, 'someone', '<!-- codex-review-state:v1 {"code_review":{"status":"running"}} -->')])
-check(not c.build(R, '1', 'abc1234full', [])['incomplete'], 'a review state written by someone else is ignored')
+res = c.build(R, '1', 'abc1234full', [])
+check(res['pending_reviews'] == ['no Codex review state found yet'], f'a review state written by someone else is ignored: {res["pending_reviews"]}')
 canned(checks=[check_run(1)], issues=[state_comment(20, 'running', 'running')])
 out = os.path.join(tmp, 'out.json'); buf = io.StringIO()
 sys.argv = ['consolidate.py', R, '1', 'abc1234full', out]
@@ -248,7 +249,7 @@ os.remove(out)
 print('== round 3, X4: reviewer files in the wrong shape are listed, not skipped')
 for k, data in enumerate([{'reviewer': 'claude-x', 'commit': 'abc1234', 'findings': {'X1': {'severity': 'P1', 'title': 'loses work'}}},
                           {'reviewer': 'claude-y', 'commit': 'abc1234', 'findings': ['P1: Save loses the file name (src/big.html:40)']},
-                          [{'id': 'Z', 'title': 'a bare list'}]]):
+                          {'reviewer': 'claude-z', 'commit': 'abc1234', 'findings': [{'id': 'Z', 'title': 'a bare list'}]}]):
     json.dump(data, open(cf, 'w')); canned()
     res = c.build(R, '1', 'abc1234', [cf])
     titles = [i['title'] for i in res['items']]
@@ -257,7 +258,68 @@ for k, data in enumerate([{'reviewer': 'claude-x', 'commit': 'abc1234', 'finding
         check(res['items'][0]['id'] == 'claude-x:X1' and res['items'][0]['severity'] == 'P1', 'findings keyed by id keep their id and severity')
 open(cf, 'w').write('{not json')
 canned(); res = c.build(R, '1', 'abc1234', [cf])
-check(res['findings'] == 1 and 'could not be read' in res['items'][0]['title'], 'a file that is not JSON is listed as a finding to check')
+check(res['findings'] == 1 and 'not JSON' in res['items'][0]['title'] and res['items'][0]['raw'] == '{not json',
+      'a file that is not JSON is listed as a finding to check, with its text')
+os.remove(cf)
+
+print('== round 4, R1: reviewer files in other shapes are listed whole, never skipped')
+for k, data in enumerate([{'reviewer': 'claude-a', 'issues': [{'title': 'Save deletes the file', 'severity': 'P1'}]},
+                          {'reviewer': 'claude-b', 'Findings': [{'title': 'Save deletes the file'}]},
+                          {'title': 'Save deletes the file', 'severity': 'P1', 'file': 'src/big.html'},
+                          {'reviewer': 'claude-d', 'findings': None, 'summary': 'P1: Save deletes the file'},
+                          [{'id': 'Z', 'title': 'Save deletes the file'}]]):
+    json.dump(data, open(cf, 'w')); canned()
+    res = c.build(R, '1', 'abc1234', [cf])
+    it = res['items'][0] if res['items'] else {}
+    check(res['findings'] == 1 and it.get('note') == 'check this file by hand' and 'Save deletes the file' in json.dumps(it.get('raw')),
+          f'shape {k + 1}: one by-hand finding that keeps the file ({[i["title"] for i in res["items"]]})')
+json.dump({'reviewer': 'claude-e', 'commit': 'abc1234', 'findings': []}, open(cf, 'w')); canned()
+check(c.build(R, '1', 'abc1234', [cf])['findings'] == 0, 'an empty "findings" list is a valid answer: no findings')
+
+print('== round 4, R2/R5: every field a reviewer wrote is kept')
+f = {'id': 'X1', 'severity': 'P2', 'kind': 'observed', 'file': 'src/big.html', 'line': 40, 'title': 'Save loses the name',
+     'detail': 'the name is cleared', 'reproduction': 'run repro.py -> name empty', 'description': 'Steps: open, type, save',
+     'evidence': 'out.txt shows 0 bytes', 'steps': ['open', 'save']}
+json.dump({'reviewer': 'claude-f', 'commit': 'abc1234', 'findings': [f]}, open(cf, 'w')); canned()
+it = c.build(R, '1', 'abc1234', [cf])['items'][0]
+check(it['raw'] == f, 'the finding is kept exactly as written, unknown fields included')
+check(it['detail'] == 'the name is cleared' and it['reproduction'] == 'run repro.py -> name empty' and it['kind'] == 'observed',
+      'detail, reproduction and kind are copied out')
+json.dump({'reviewer': 'claude-g', 'commit': 'abc1234', 'findings': [{'id': 'X2', 'description': 'only a description'}]}, open(cf, 'w')); canned()
+it = c.build(R, '1', 'abc1234', [cf])['items'][0]
+check('only a description' in (it['title'] or ''), f'a finding with no title still shows what it says: {it["title"]!r}')
+
+print('== round 4, R3: no check runs or no Codex state yet means incomplete')
+canned()
+res = c.build(R, '1', 'abc1234', [])
+check(res['incomplete'] and 'no check runs yet on abc1234' in res['pending_checks'] and res['pending_reviews'] == ['no Codex review state found yet'],
+      f'right after a push: incomplete, with both reasons ({res["pending_checks"]}, {res["pending_reviews"]})')
+canned(checks=[check_run(1)], issues=[state_comment(20, 'completed', 'completed', sha='abc1234')])
+res = c.build(R, '1', 'abc1234', [])
+check(not res['incomplete'] and res['pending_checks'] == [] and res['pending_reviews'] == [], 'checks finished and Codex done on the head: complete')
+canned(checks=[check_run(1), {'id': 2, 'name': 'phones', 'status': 'in_progress', 'conclusion': None}],
+       issues=[state_comment(20, 'completed', 'completed', sha='abc1234')])
+res = c.build(R, '1', 'abc1234', [])
+check(res['incomplete'] and res['pending_checks'] == ['phones'] and res['pending_reviews'] == [], 'Codex done but a check still running: incomplete')
+
+print('== round 4, R4: the newest Codex state is chosen by update time, then id, not by text order')
+def timed(i, code, sec, when):
+    x = state_comment(i, code, sec, sha='abc1234'); x['created_at'] = x['updated_at'] = when; return x
+for older, newer, want in [((999, 'completed'), (1000, 'running'), True), ((1000, 'running'), (999, 'completed'), False)]:
+    canned(checks=[check_run(1)], issues=[timed(older[0], older[1], older[1], '2026-12-06T10:00:00Z'),
+                                          timed(newer[0], newer[1], newer[1], '2026-12-06T11:00:00Z')])
+    res = c.build(R, '1', 'abc1234', [])
+    check(res['incomplete'] == want, f'older id {older[0]} {older[1]}, newer id {newer[0]} {newer[1]}: incomplete={res["incomplete"]}')
+canned(checks=[check_run(1)], issues=[timed(999, 'running', 'running', '2026-12-06T10:00:00Z'), timed(1000, 'completed', 'completed', '2026-12-06T10:00:00Z')])
+check(not c.build(R, '1', 'abc1234', [])['incomplete'], 'same time: the larger id (1000 > 999) wins')
+
+print('== round 4, R5: reply dating applies only to replies, from the head commit time on')
+canned(comments=[rc(30, 'someone', 'P2 old line', commit='aaaaaaa', posted='2026-12-05T13:00:00Z'),
+                 rc(31, CODEX, 'P2 root', commit='aaaaaaa', posted='2026-12-04T00:00:00Z'),
+                 rc(32, 'someone', 'Reply at the same second as the head commit.', commit='aaaaaaa', reply=31, posted=HEAD_DATE)])
+on = {i['id']: i['on'] for i in c.build(R, '1', 'abc1234', [])['items']}
+check(on['RC:30'] == 'older', 'a comment that is not a reply keeps its own commit, whenever it was posted')
+check(on['RC:32'] == 'head', 'a reply posted at the head commit time counts on the head')
 os.remove(cf)
 
 print('\nAll checks passed.' if not fails else f'\n{len(fails)} checks failed.')
