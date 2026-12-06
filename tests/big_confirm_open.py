@@ -7,8 +7,12 @@ Regression tests from PR #4:
 - Codex P1 / N1 (0a9f18c): settings changed while the question showed were replaced unasked.
 - N2 (0a9f18c): edits that Redo could bring back were wiped without being named.
 - N3 (0a9f18c): the C1 case also changed the picture, so edits-only staleness went untested.
-- N5 (0a9f18c): a changed question was not announced; #projMsg (a live region) now says so."""
-import functools, http.server, json, os, struct, sys, tempfile, threading, zlib
+- N5 (0a9f18c): a changed question was not announced; #projMsg (a live region) now says so.
+- D1 (c1c7e14): a picture chosen while asking, still loading at Open it, landed on the opened project.
+- D2 (c1c7e14): opening a fold, changing the view or tapping a legend colour made it ask again.
+- D3 (c1c7e14): settings with no picture, and a name typed while asking, were replaced unasked.
+- D4 (c1c7e14): weaker code passed (picture-only work, no focus move, no group label, 390 px only)."""
+import base64, functools, http.server, json, os, re, struct, sys, tempfile, threading, zlib
 from playwright.sync_api import sync_playwright
 
 SITE = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else '.')
@@ -54,7 +58,7 @@ def open_project(pg):
 
 with sync_playwright() as p:
     br = p.chromium.launch()
-    for w, h, scheme in ((390, 844, 'light'), (1280, 900, 'dark')):
+    for w, h, scheme in ((380, 844, 'light'), (1280, 900, 'dark')):
         print(f'== asks first, {w} x {h} {scheme}')
         ctx, pg, errs = new_page(br, w, h, scheme)
         open_project(pg)
@@ -65,6 +69,7 @@ with sync_playwright() as p:
         check(bool(q), 'with a picture on screen it asks first')
         check('Other One' in q and 'the picture' in q, f'the question names the file and what would be replaced: {q!r}')
         check(pg.evaluate('document.activeElement.id') == 'projKeep', 'focus moves to Keep what I have')
+        check(pg.get_by_role('group', name=re.compile('Open “Other One”')).count() == 1, 'the question is the accessible name of its group (D4)')
         check(parts(pg) == before, 'nothing changes while it asks')
         for b in ('#projKeep', '#projGo'):
             bb = pg.locator(b).bounding_box(); check(bb['width'] >= 44 and bb['height'] >= 44, f'{b} is at least 44 x 44')
@@ -108,6 +113,7 @@ with sync_playwright() as p:
     check(n > 0 and stored_edits(pg) == n, f'Open it keeps the {n} edits made on the same picture')
     check('changed' in asked(pg) and 'edit' in asked(pg), f'and asks again, naming them: {asked(pg)!r}')
     check('Not opened yet' in pg.inner_text('#projMsg'), 'the live message says it has not opened yet and why (N5)')
+    check(pg.evaluate('document.activeElement.id') == 'projKeep', 'focus is on Keep what I have after it asks again (D4)')
     check(not errs, 'no console errors: ' + '; '.join(errs[:3]))
     ctx.close()
 
@@ -135,6 +141,51 @@ with sync_playwright() as p:
     check('redo' in asked(pg), f'the question names the edits Redo could bring back: {asked(pg)!r}')
     pg.click('#projKeep'); pg.click('#redo'); pg.wait_for_timeout(200)
     check(stored_edits(pg) > 0, 'after Keep what I have, Redo still brings an edit back')
+    check(not errs, 'no console errors: ' + '; '.join(errs[:3]))
+    ctx.close()
+
+    print('== looking around while the question shows is not changed work (D2)')
+    ctx, pg, errs = new_page(br, 1280, 900, 'light')
+    choose_picture(pg, PIC_A); open_project(pg)
+    pg.evaluate("document.getElementById('partsBox').open = !document.getElementById('partsBox').open"); pg.wait_for_timeout(150)
+    pg.click('button[data-k="view"][data-v="code"]'); pg.wait_for_timeout(150)
+    pg.locator('#legend .crow').first.click(); pg.wait_for_timeout(150)
+    if pg.is_visible('#projGo'): pg.click('#projGo'); pg.wait_for_timeout(400)
+    check(not pg.is_visible('#projAsk') and 'Opened' in pg.inner_text('#projMsg'), 'after a fold, a view and a legend colour, Open it opens at once')
+    check(not errs, 'no console errors: ' + '; '.join(errs[:3]))
+    ctx.close()
+
+    print('== a picture still loading when Open it is tapped (D1)')
+    ctx, pg, errs = new_page(br, 1280, 900, 'light')
+    choose_picture(pg, PIC_A)
+    json.dump({'app': 'BIG', 'name': 'Other One', 'settings': {'img': {'sampling': 'median'}}, 'edits': {}, 'image': None}, open(PROJ, 'w'))
+    open_project(pg)
+    pg.evaluate("""b64 => { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+      const dt = new DataTransfer(); dt.items.add(new File([u], 'b.png', {type: 'image/png'}));
+      const inp = [...document.querySelectorAll('input.fileIn')].pop(); inp.files = dt.files; inp.dispatchEvent(new Event('change'));
+      document.getElementById('projGo').click() }""", base64.b64encode(open(PIC_B, 'rb').read()).decode())
+    check('Opened' not in pg.inner_text('#projMsg') and pg.is_visible('#projAsk'), 'Open it does not open while a chosen picture is loading; it asks again')
+    pg.wait_for_timeout(1500)
+    sampling = pg.evaluate("(JSON.parse(localStorage.getItem('big:settings') || '{}').img || {}).sampling")
+    check(pg.input_value('#projName') != 'Other One' and sampling != 'median', f'the project was not half-applied under the new picture (name {pg.input_value("#projName")!r}, sampling {sampling})')
+    for _ in range(2):  # the picture that finished loading is itself a change, so it may ask once more
+        if pg.is_visible('#projGo'): pg.click('#projGo'); pg.wait_for_timeout(1500)
+    sampling = pg.evaluate("(JSON.parse(localStorage.getItem('big:settings') || '{}').img || {}).sampling")
+    check(pg.is_visible('#empty') and sampling == 'median' and pg.input_value('#projName') == 'Other One', 'Open it on the up-to-date question opens the whole project, with no picture landing on it later')
+    check(not errs, 'no console errors: ' + '; '.join(errs[:3]))
+    ctx.close()
+    json.dump({'app': 'BIG', 'name': 'Other One', 'settings': {}, 'edits': {}, 'image': None}, open(PROJ, 'w'))
+
+    print('== settings with no picture, and a name typed while asking (D3)')
+    ctx, pg, errs = new_page(br, 320, 700, 'light')
+    pg.evaluate("""document.querySelector('[data-k="img.dither"][data-v="ordered"]').click()"""); pg.wait_for_timeout(150)
+    pg.evaluate("""document.querySelector('[data-k="sheet"][data-v="b48"]').click()"""); pg.wait_for_timeout(150)
+    open_project(pg)
+    check('settings' in asked(pg), f'with changed settings and no picture, it asks first: {asked(pg)!r}')
+    check(pg.evaluate('document.documentElement.scrollWidth <= innerWidth'), 'no sideways scrolling at 320 px')
+    pg.fill('#projName', 'My castle'); pg.dispatch_event('#projName', 'change')
+    if pg.is_visible('#projGo'): pg.click('#projGo'); pg.wait_for_timeout(400)
+    check(pg.input_value('#projName') == 'My castle' and 'name' in asked(pg), f'a name typed while asking is not replaced; it asks again: {asked(pg)!r}')
     check(not errs, 'no console errors: ' + '; '.join(errs[:3]))
     ctx.close()
     br.close()
