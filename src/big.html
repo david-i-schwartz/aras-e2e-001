@@ -1837,18 +1837,22 @@ $('projIn').addEventListener('change',e=>{
   const rd=new FileReader();rd.onload=()=>openProject(String(rd.result));rd.onerror=()=>txt('projMsg','That file could not be read.');rd.readAsText(f);
 });
 /* opening replaces the picture, settings, edits and undo history, so when there is work on screen it asks first, on the page */
-let pendingProject=null;
-function hideAsk(){pendingProject=null;$('projAsk').hidden=true;txt('projAskQ','')}
-function askBeforeOpen(o){
+let pendingProject=null,askedFor='';
+/* what is on screen; if it changes while the question shows, Open it asks again instead of opening */
+const workNow=()=>srcUrl+'|'+JSON.stringify(E)+'|'+undoStack.length+'|'+redoStack.length;
+function hideAsk(){pendingProject=null;askedFor='';$('projAsk').hidden=true;txt('projAskQ','')}
+function askBeforeOpen(o,changed){
   const n=editCount(),name=typeof o.name==='string'&&o.name.trim()?o.name.trim().slice(0,60):'this project';
   const lose=[srcImg?'the picture':'',n?plural(n,'edit'):'',undoStack.length?'the undo history':''].filter(Boolean);
   const list=lose.length>1?lose.slice(0,-1).join(', ')+' and '+lose[lose.length-1]:lose[0];
-  pendingProject=o;txt('projMsg','');
-  txt('projAskQ','Open “'+name+'”? It replaces '+list+' on screen, and this can’t be undone. To keep '+(lose.length>1||n>1?'them':'it')+', choose Keep what I have, then Save project file.');
+  pendingProject=o;askedFor=workNow();txt('projMsg','');
+  txt('projAskQ',(changed?'Your work changed while this question was showing. ':'')+'Open “'+name+'”? It replaces '+list+' on screen, and this can’t be undone. To keep '+(lose.length>1||n>1?'them':'it')+', choose Keep what I have, then Save project file.');
   $('projAsk').hidden=false;$('projKeep').focus();
 }
 $('projKeep').addEventListener('click',()=>{hideAsk();txt('projMsg','Nothing was opened. Your mosaic is as it was.');$('projIn').focus()});
-$('projGo').addEventListener('click',()=>{const o=pendingProject;hideAsk();if(o)applyProject(o);$('projIn').focus()});
+$('projGo').addEventListener('click',()=>{const o=pendingProject;if(!o){hideAsk();return}
+  if(workNow()!==askedFor){if(srcImg||editCount()||undoStack.length){askBeforeOpen(o,true);return}}
+  hideAsk();applyProject(o);$('projIn').focus()});
 $('projAsk').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();$('projKeep').click()}});
 function openProject(text){
   hideAsk();
