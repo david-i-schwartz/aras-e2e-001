@@ -269,6 +269,58 @@ with sync_playwright() as p:
     check(pg.is_visible('#empty'), 'the dropped picture does not land later')
     check(not errs, 'no console errors: ' + '; '.join(errs[:3]))
     ctx.close()
+
+    print('== the paste box and stale picture errors (follow-up to the 1.3.1 review)')
+    PIC_URL = 'data:image/png;base64,' + base64.b64encode(png(30, 20, 200)).decode()
+    BROKEN_URL = 'data:image/png;base64,AAAA'
+    # make each <img> load wait, so a pasted picture is still decoding when the project is opened
+    SLOW_IMG = """ms => { const set = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src').set;
+        Object.defineProperty(HTMLImageElement.prototype, 'src', { configurable: true,
+          get() { return this.getAttribute('src') || '' }, set(v) { setTimeout(() => set.call(this, v), ms) } }) }"""
+    PASTE = """url => { const b = [...document.querySelectorAll('.pasteBox')].find(x => x.offsetParent) || document.querySelector('.pasteBox');
+        b.innerHTML = '<img src="' + url + '">'; b.dispatchEvent(new Event('input', { bubbles: true })) }"""
+    SLOW_READ = """() => { const read = FileReader.prototype.readAsDataURL;
+        FileReader.prototype.readAsDataURL = function (f) { setTimeout(() => read.call(this, f), 1500) } }"""
+
+    ctx, pg, errs = new_page(br, 380, 844, 'light')
+    pg.evaluate(SLOW_IMG, 1500)
+    pg.evaluate(PASTE, PIC_URL); pg.wait_for_timeout(200)
+    open_project(pg)
+    check('still loading' in asked(pg), f'a pasted picture still decoding makes it ask, and is named: {asked(pg)!r}')
+    if pg.is_visible('#projGo'): pg.click('#projGo')
+    pg.wait_for_timeout(300)
+    check('not used' in pg.inner_text('#imgMsg'), f'opening anyway says the pasted picture was not used: {pg.inner_text("#imgMsg")!r}')
+    pg.wait_for_timeout(2000)
+    check(pg.is_visible('#empty'), 'the pasted picture does not land later')
+    ctx.close()
+
+    ctx, pg, errs = new_page(br, 380, 844, 'light')
+    pg.evaluate(SLOW_IMG, 300); pg.evaluate(SLOW_READ)
+    pg.evaluate(PASTE, BROKEN_URL)                              # an older picture that will fail to decode at 300 ms
+    pg.locator('input.fileIn').first.set_input_files(PIC_B)     # a newer picture, still being read for 1.5 s
+    pg.wait_for_timeout(700)
+    check('Loading' in pg.inner_text('#imgMsg'), f'an error from the older picture does not replace the newer one\'s message: {pg.inner_text("#imgMsg")!r}')
+    open_project(pg)
+    check('still loading' in asked(pg), f'an error from the older picture does not clear the newer one\'s loading mark: {asked(pg)!r}')
+    if pg.is_visible('#projKeep'): pg.click('#projKeep')
+    ctx.close()
+
+    ctx, pg, errs = new_page(br, 380, 844, 'light')
+    pg.evaluate("""() => { const read = FileReader.prototype.readAsDataURL; let n = 0;
+        FileReader.prototype.readAsDataURL = function (f) { const me = this;
+          if (n++ === 0) setTimeout(() => me.onerror && me.onerror(new ProgressEvent('error')), 300);   // the first read fails at 300 ms
+          else setTimeout(() => read.call(me, f), 1500) } }""")
+    pg.locator('input.fileIn').first.set_input_files(PIC_A)
+    pg.locator('input.fileIn').first.set_input_files(PIC_B)
+    pg.wait_for_timeout(700)
+    check('Loading' in pg.inner_text('#imgMsg'), f'a read error from the older file does not replace the newer one\'s message: {pg.inner_text("#imgMsg")!r}')
+    open_project(pg)
+    check('still loading' in asked(pg), f'a read error from the older file does not clear the newer one\'s loading mark: {asked(pg)!r}')
+    if pg.is_visible('#projKeep'): pg.click('#projKeep')
+    pg.wait_for_timeout(2000)
+    check(not pg.is_visible('#empty') and 'loaded' in pg.inner_text('#imgMsg'), 'the newer picture still loads')
+    check(not errs, 'no console errors: ' + '; '.join(errs[:3]))
+    ctx.close()
     br.close()
 
 print('\nAll checks passed.' if not fails else f'\n{len(fails)} checks failed.')
