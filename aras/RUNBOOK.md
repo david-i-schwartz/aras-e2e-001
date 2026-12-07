@@ -27,9 +27,14 @@ GitHub shows everything the builder posts under the owner's account. Its comment
    - `tools/tests/phones.py .` and `tools/tests/house_rules.py .`
 
    The last two rewrite `tools/tests/out/`. Restore it with `git checkout -- tools/tests/out` before committing.
+
+   Also:
+   - **A new test file doesn't run in CI on its own.** CI runs only the tests named in `.github/workflows/`, which is a protected path. Say so in the PR and ask the owner whether to add it.
+   - **Parse any changed workflow before pushing:** `python3 -c "import yaml,sys; yaml.safe_load(open(sys.argv[1]))" FILE`. A colon in a step name broke one in PR #10.
 3. **Open the PR and watch it.**
    - Subscribe to its activity, so events wake the session; no polling.
    - The PR description says what changed, what was checked on which commit, and what CI does not cover.
+   - Check every claim in the description against what the app actually shows, not against what the code is given. PR #9 claimed the Add to Home Screen hint shows the new name; it never shows the full name.
 4. **Reviews.**
    - CI and Codex start on their own.
    - Start an independent reviewer with [reviewer-prompt.md](reviewer-prompt.md): a fresh agent given the code and the intent, not your opinion of it.
@@ -57,6 +62,7 @@ The builder stops and asks the owner, instead of pushing, when any of these happ
 - **The repair round is used up.** That's one round per PR unless the owner approves more. In the first run the owner approved a second round, and moved the third set of findings to a follow-up PR.
 - **A finding comes back after a fix,** or a new finding is the same kind of problem as one already fixed.
 - **A design or scope question:** what counts as "work", what a message should say, whether something is in scope.
+- **The change depends on shared build code.** If what the change can do is decided by `tools/` (protected, and shared by every app), as the home-screen hint was in PR #9, stop and ask rather than work around it.
 - **A protected path:** anything in the `AGENTS.md` list, including tests that are already on `main`. An added regression test file is fine; changing a merged one needs the owner's yes.
 - **A security finding.**
 - **CI fails for a reason the change didn't cause.** Show that it fails on `main` too, then ask.
@@ -78,3 +84,10 @@ The builder stops and asks the owner, instead of pushing, when any of these happ
 - **A fix can cause a new problem.** Counting every setting as work caused false "your work changed" messages (D2). Re-review every repair.
 - **Restore `tools/tests/out/` after local test runs,** or the commit picks up a protected path.
 - **Build mutants from the code under test, not an older build,** or they fail for the wrong reason.
+
+## Lessons from the second run (PRs #9 and #10)
+
+- **The written files were enough.** Run 2 followed this runbook, the reviewer prompt, `consolidate.py` and the report template without help. The gaps it found are now in the steps and stop rules above.
+- **Fresh reviewers again found what Codex didn't:** a false claim in the PR description (#9) and test checks that passed on broken copies (#9, #10).
+- **Test gaps shrink round by round but don't stop.** After one repair, each new finding was a smaller gap of the same kind, so the stop rule sent it to the owner.
+- **Evidence is kept in the repository.** Scratch folders vanish with the session; copy the outputs into `aras/evidence/<run>/` with local paths removed, as for E2E-001.
