@@ -1,4 +1,4 @@
-"""BIG 1.3.2: the app is called BIG: BLOCK Image Generator everywhere it is named.
+"""Since BIG 1.3.2 the app is called BIG: BLOCK Image Generator everywhere it is named.
 
 Run: python3 tests/big_name.py SITE_DIR   (the folder holding index.html and big/, built from site.json)
 Reads the built files only; no browser and no network.
@@ -17,9 +17,14 @@ def read(*p):
 app = read('big', 'index.html')
 check(f'<title>{NEW}</title>' in app, 'the browser tab says ' + NEW)
 check(f'<h1>{NEW}</h1>' in app, 'the page heading says ' + NEW)
-check("const VERSION='1.3.2';" in app, 'the version is 1.3.2')
-check(re.search(r'About This Version <span class="sub">1\.3\.2 · ', app) is not None, 'About This Version shows 1.3.2')
-check(re.search(r'<li>1\.3\.2 \([^)]*\):[^<]*BLOCK Image Generator', app) is not None, 'About This Version has a 1.3.2 line naming the new name')
+m = re.search(r"const VERSION='([0-9.]+)';", app)
+ver = m.group(1) if m else None
+summ = re.search(r'About This Version <span class="sub">([0-9.]+) · ([^<]+)</span>', app)
+top = re.search(r'<li>([0-9.]+) \(([^)]+)\):', app)   # the newest line in About This Version
+check(ver is not None and summ is not None and summ.group(1) == ver, f'About This Version shows the current version: {summ and summ.group(1)!r}, VERSION {ver!r}')
+check(top is not None and top.group(1) == ver and summ is not None and summ.group(2) == top.group(2),
+      f'the newest About line is the current version, with the same date as the summary: {top and top.groups()!r}, summary {summ and summ.group(2)!r}')
+check(re.search(r'<li>1\.3\.2 \(7 Dec 2026\):[^<]*BLOCK Image Generator', app) is not None, 'About This Version keeps the 1.3.2 line (7 Dec 2026) naming the new name')
 olds = [l for l in app.splitlines() if OLD in l]
 check(len(olds) == 1 and '<li>1.1 ' in olds[0], f'the old name is left only in the 1.1 history line: {len(olds)} line(s)')
 
