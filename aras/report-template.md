@@ -34,6 +34,8 @@ Two to five plain sentences. List the files changed, and say whether any protect
 
 Fixed and verified earlier in this PR: list each one with its evidence.
 
+What checked out: the reviewers' and your own checks that found nothing wrong (a fresh build matches, the layout at 320–380 px, old projects still open, the tests pass). One line each.
+
 ## Decisions for the owner
 
 Numbered. For each, give the recommendation and the reason. Keep anything that touches a protected path or a design choice separate.
