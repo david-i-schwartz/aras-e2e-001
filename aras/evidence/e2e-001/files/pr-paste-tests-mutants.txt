@@ -1,0 +1,10 @@
+paste:   FAIL a pasted picture still decoding makes it ask, and is named: ''
+paste:   FAIL opening anyway says the pasted picture was not used: 'Loading the picture…'
+paste: 2 checks failed.
+imerr:   FAIL an error from the older picture does not replace the newer one's message: 'That file could not be read as an image. Photos in HEIC format often can’t be: save it as a JPEG or PNG and try again.'
+imerr:   FAIL an error from the older picture does not clear the newer one's loading mark: ''
+imerr: 2 checks failed.
+rderr:   FAIL a read error from the older file does not replace the newer one's message: 'That file could not be read.'
+rderr:   FAIL a read error from the older file does not clear the newer one's loading mark: ''
+rderr:   FAIL the newer picture still loads
+rderr: 3 checks failed.

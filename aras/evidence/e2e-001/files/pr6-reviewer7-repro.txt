@@ -1,0 +1,12 @@
+== 1. footer from a non-owner account hides a finding
+RC:2 other-bot[bot] is_finding= False posted by this toolkit
+IC:1 outside-contributor is_finding= False posted by this toolkit
+findings = 0
+== 2. Codex review still running on head: list not flagged incomplete
+incomplete = False findings = 0
+== 3. reviewer JSON: findings as an object, or a text entry, dropped silently
+items = 0 findings = 0
+== 4. reply posted on head inside a thread anchored on an older commit
+RC:10 older True
+RC:11 older True
+{'head': 0, 'older': 2, 'no commit': 0}

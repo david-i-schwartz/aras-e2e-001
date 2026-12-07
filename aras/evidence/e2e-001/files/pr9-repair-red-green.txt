@@ -1,0 +1,7 @@
+== fixed test on mutant m2 (manifest link removed)
+  FAIL the app links its manifest, so the home-screen name is used
+1 checks failed.
+== fixed test on cba5783 build
+All checks passed.
+== fixed test on main c06be0f
+10 checks failed.

@@ -1,0 +1,5 @@
+--C: stale pending
+{'stored': 0, 'imgLen': 556, 'parts': '', 'undoOn': True, 'clearOn': True, 'askHidden': False, 'q': 'Open “Saved One”? It replaces the picture on screen, and this can’t be undone. To keep it, choose Keep what I have, then Save project file.', 'msg': '', 'focus': 'projKeep', 'name': ''}
+after new work {'stored': 3, 'imgLen': 484, 'parts': '', 'undoOn': True, 'clearOn': True, 'askHidden': False, 'q': 'Open “Saved One”? It replaces the picture on screen, and this can’t be undone. To keep it, choose Keep what I have, then Save project file.', 'msg': '', 'focus': 'BUTTON', 'name': ''}
+after Open it {'stored': 0, 'imgLen': 484, 'parts': '', 'undoOn': True, 'clearOn': True, 'askHidden': True, 'q': '', 'msg': 'Opened “Saved One”.', 'focus': 'projIn', 'name': 'Saved One'}
+[]

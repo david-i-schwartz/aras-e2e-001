@@ -1,0 +1,12 @@
+--- A: extra top-level content in a reviewer file
+findings 1 incomplete False X2 present anywhere: False summary present: False
+--- B: a GitHub user with login "ci" comments; no check runs exist
+incomplete False pending_checks []
+--- B2: reviewer file whose reviewer name is "ci"; no check runs
+incomplete False pending_checks []
+--- C: head commit lookup fails; a reply posted after head
+by commit {'head': 0, 'older': 2, 'no commit': 0} incomplete False warnings [] []
+--- D: Codex state that is valid JSON but not an object
+CRASH AttributeError("'NoneType' object has no attribute 'get'")
+--- E: human login exactly "codex"
+[('RC:12', 'codex')]

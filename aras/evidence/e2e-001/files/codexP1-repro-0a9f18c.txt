@@ -1,0 +1,4 @@
+question: Open “Other One”? It replaces the picture on screen, and this can’t be undone. To keep it, choose Keep what I have, then Save project file.
+dither before: none
+dither after change while asking: atk | question visible: True
+after one Open it: dither = none | question visible: False | msg: Opened “Other One”.

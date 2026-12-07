@@ -1,0 +1,6 @@
+A: both reviews say findings on head; one Codex inline finding on head (code review)
+   | incomplete = False | pending_reviews = [] | findings = [('RC:10', 'head')]
+B: newest state comment has an empty payload; an older state comment says both done on head
+   | incomplete = False | pending_reviews = [] | findings = []
+C: newest state comment is a non-v1 marker (codex-review-state:v2); older v1 says done
+   | incomplete = False | pending_reviews = [] | findings = []

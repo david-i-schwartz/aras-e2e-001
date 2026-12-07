@@ -1,0 +1,99 @@
+== asks first, 380 x 844 light
+  ok   with nothing on screen it opens without asking
+  ok   with a picture on screen it asks first
+  ok   the question names the file and what would be replaced: 'Open “Other One”? It replaces the picture, the settings and the mosaic name on screen, and this can’t be undone. To keep them, choose Keep what I have, then Save project file.'
+  ok   focus moves to Keep what I have
+  ok   the question is the accessible name of its group (D4)
+  ok   nothing changes while it asks
+  ok   #projKeep is at least 44 x 44
+  ok   #projGo is at least 44 x 44
+  ok   no sideways scrolling
+  ok   Keep what I have leaves the mosaic alone and says so
+  ok   Escape is the same as Keep what I have
+  ok   Open it opens the project
+  ok   no console errors: 
+== asks first, 1280 x 900 dark
+  ok   with nothing on screen it opens without asking
+  ok   with a picture on screen it asks first
+  ok   the question names the file and what would be replaced: 'Open “Other One”? It replaces the picture, the settings and the mosaic name on screen, and this can’t be undone. To keep them, choose Keep what I have, then Save project file.'
+  ok   focus moves to Keep what I have
+  ok   the question is the accessible name of its group (D4)
+  ok   nothing changes while it asks
+  ok   #projKeep is at least 44 x 44
+  ok   #projGo is at least 44 x 44
+  ok   no sideways scrolling
+  ok   Keep what I have leaves the mosaic alone and says so
+  ok   Escape is the same as Keep what I have
+  ok   Open it opens the project
+  ok   no console errors: 
+== work done while the question shows is not replaced unasked (finding C1)
+  ok   it asks first
+  ok   3 edits made while the question shows
+  ok   Open it does not replace edits the question never mentioned
+  ok   it asks again, naming the edits: 'Your work changed while this question was showing. Open “Other One”? It replaces the picture, 3 edits, the undo history and the settings on screen, and this can’t be undone. To keep them, choose Keep what I have, then Save project file.'
+  ok   a second Open it, on the up-to-date question, opens the project
+  ok   no console errors: 
+== edits on the same picture while the question shows (N3)
+  ok   Open it keeps the 3 edits made on the same picture
+  ok   and asks again, naming them: 'Your work changed while this question was showing. Open “Other One”? It replaces the picture, 3 edits, the undo history and the settings on screen, and this can’t be undone. To keep them, choose Keep what I have, then Save project file.'
+  ok   the live message says it has not opened yet and why (N5)
+  ok   focus is on Keep what I have after it asks again (D4)
+  ok   no console errors: 
+== settings changed while the question shows (Codex P1 / N1)
+  ok   the question says the settings are replaced: 'Open “Other One”? It replaces the picture and the settings on screen, and this can’t be undone. To keep them, choose Keep what I have, then Save project file.'
+  ok   dithering changed while the question shows (none to fs)
+  ok   Open it does not replace the changed setting
+  ok   it asks again: 'Your work changed while this question was showing. Open “Other One”? It replaces the picture and the settings on screen, and this can’t be undone. To keep them, choose Keep what I have, then Save project file.'
+  ok   no console errors: 
+== edits that Redo could bring back (N2)
+  ok   every edit undone, Redo can bring them back
+  ok   the question names the edits Redo could bring back: 'Open “Other One”? It replaces the picture, edits you could redo and the settings on screen, and this can’t be undone. To keep them, choose Keep what I have, then Save project file.'
+  ok   after Keep what I have, Redo still brings an edit back
+  ok   no console errors: 
+== looking around while the question shows is not changed work (D2)
+  ok   after a fold, a view, a legend colour, fade, labels, outlines, tap mode and tool, Open it opens at once
+  ok   no console errors: 
+== a picture still loading when Open it is tapped (D1)
+  ok   Open it does not open while a chosen picture is loading; it asks again
+  ok   the project was not half-applied under the new picture (name '', sampling nearest)
+  ok   Open it on the up-to-date question opens the whole project, with no picture landing on it later
+  ok   no console errors: 
+== settings with no picture, and a name typed while asking (D3)
+  ok   with changed settings and no picture, it asks first: 'Open “Other One”? It replaces the settings on screen, and this can’t be undone. To keep them, choose Keep what I have, then Save project file.'
+  ok   no sideways scrolling at 320 px
+  ok   a name typed while asking is not replaced; it asks again: 'Your work changed while this question was showing. Open “Other One”? It replaces the settings and the mosaic name on screen, and this can’t be undone. To keep them, choose Keep what I have, then Save project file.'
+  ok   no console errors: 
+== paper size changes the build sheets, so it counts (E3)
+  ok   changing the paper size while asking makes it ask again and keeps a4
+  ok   no console errors: 
+== a typed name alone is work (E1)
+  ok   with only a name typed, it asks first: 'Open “Other One”? It replaces the settings and the mosaic name on screen, and this can’t be undone. To keep them, choose Keep what I have, then Save project file.'
+  ok   no console errors: 
+== a picture chosen just before the question, still loading at Open it (E4)
+  ok   it asks while the new picture is still loading
+  ok   Open it opens the project
+  ok   the picture still loading is dropped and does not land on the opened project (sampling median)
+  ok   no console errors: 
+== a first picture still loading is work, is named, and its drop is said (round 2: Codex P2, X1, X2)
+  ok   a first picture still loading makes it ask, and the question names it: 'Open “Other One”? It replaces the picture still loading and the settings on screen, and this can’t be undone. To keep them, choose Keep what I have, then Save project file.'
+  ok   Keep what I have: the picture finishes loading
+  ok   once it has loaded, the question calls it the picture, not one still loading: 'Open “Other One”? It replaces the picture and the settings on screen, and this can’t be undone. To keep them, choose Keep what I have, then Save project file.'
+  ok   a picture chosen while the question shows: the re-ask names it: 'Your work changed while this question was showing. Open “Other One”? It replaces the picture still loading, the settings and the mosaic name on screen, and this can’t be undone. To keep them, choose Keep what I have, then Save project file.'
+  ok   after Open it, the picture message says it was not used: 'The picture that was still loading was not used.'
+  ok   the note under Choose image is not stuck on Loading: 'The picture that was still loading was not used.'
+  ok   the dropped picture does not land later
+  ok   no console errors: 
+== the paste box and stale picture errors (follow-up to the 1.3.1 review)
+  ok   a pasted picture still decoding makes it ask, and is named: 'Open “Other One”? It replaces the picture still loading and the settings on screen, and this can’t be undone. To keep them, choose Keep what I have, then Save project file.'
+  ok   opening anyway says the pasted picture was not used: 'The picture that was still loading was not used.'
+  ok   the pasted picture does not land later
+  ok   setup: the older picture is held and the newer one is loading
+  ok   an error from the older picture does not replace the newer one's message: 'Loading the picture…'
+  ok   an error from the older picture does not clear the newer one's loading mark: 'Open “Other One”? It replaces the picture still loading and the settings on screen, and this can’t be undone. To keep them, choose Keep what I have, then Save project file.'
+  ok   setup: the older read is held and the newer one is loading
+  ok   a read error from the older file does not replace the newer one's message: 'Loading the picture…'
+  ok   a read error from the older file does not clear the newer one's loading mark: 'Open “Other One”? It replaces the picture still loading and the settings on screen, and this can’t be undone. To keep them, choose Keep what I have, then Save project file.'
+  ok   the newer picture still loads
+  ok   no console errors: 
+
+All checks passed.

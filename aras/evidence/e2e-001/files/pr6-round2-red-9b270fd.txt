@@ -1,0 +1,32 @@
+== check runs on two pages (object-shaped pages)
+  ok   all 101 check runs are listed (101)
+  ok   the failing check on page two is a finding
+== findings in ordinary comments and review summaries
+  ok   a person's comment with a defect counts as a finding to classify
+  ok   and keeps its whole text
+  ok   a changes-requested review counts, with its whole text and its link
+  ok   Codex status and receipt comments are not findings
+  ok   this toolkit's own comments are not findings
+== inline review comments (Codex P2 on 9b270fd: detail kept; reviewer X1: RC rules tested)
+  ok   a Codex inline comment is a P2 finding
+  FAIL an inline comment keeps its whole text, steps included, with no cut
+  ok   this toolkit's own reply in a thread is not a finding
+  FAIL a person's reply in a thread counts (reviewer X3: a finding that came back)
+== list pages joined (reviewer X1)
+  ok   review comments on two pages are all listed
+== footer and Codex markers only where they belong (Codex P2 on 9b270fd; reviewer X2)
+  FAIL a quote reply of a toolkit comment counts, with its text
+  FAIL a person mentioning a Codex marker in prose counts
+  FAIL a Codex marker from someone other than Codex counts
+  ok   the real Codex receipt and the toolkit's own comment do not count
+== whole text of comments and reviews, no 4000-character cut (reviewer X4)
+  FAIL a 6000-character comment and review keep every character
+== empty reviews (reviewer X5)
+  FAIL a Request changes review with no text is listed as a finding
+  ok   an empty commented review (it only wraps inline comments) is not listed
+== checks still running (reviewer X6)
+Traceback (most recent call last):
+  File "<scratch>/red6r2/test_consolidate.py", line 117, in <module>
+    res = c.build(R, '1', 'abc', [])
+          ^^^^^^^
+AttributeError: module 'consolidate' has no attribute 'build'

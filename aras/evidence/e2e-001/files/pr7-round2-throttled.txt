@@ -1,0 +1,12 @@
+none at 1x: All checks passed. 
+paste at 1x:   FAIL a pasted picture still decoding makes it ask, and is named: ''   FAIL opening anyway says the pasted picture was not used: 'Loading the picture…' 2 checks failed. 
+imerr at 1x:   FAIL an error from the older picture does not replace the newer one's message: 'That file could not be read as an image. Photos in HEIC format often can’t be: save it as a JPEG or PNG and try again.'   FAIL an error from the older picture does not clear the newer one's loading mark: '' 2 checks failed. 
+rderr at 1x:   FAIL a read error from the older file does not replace the newer one's message: 'That file could not be read.'   FAIL a read error from the older file does not clear the newer one's loading mark: ''   FAIL the newer picture still loads: 'That file could not be read.' 3 checks failed. 
+none at 40x: All checks passed. 
+paste at 40x:   FAIL a pasted picture still decoding makes it ask, and is named: ''   FAIL opening anyway says the pasted picture was not used: 'Loading the picture…' 2 checks failed. 
+imerr at 40x:   FAIL an error from the older picture does not replace the newer one's message: 'That file could not be read as an image. Photos in HEIC format often can’t be: save it as a JPEG or PNG and try again.'   FAIL an error from the older picture does not clear the newer one's loading mark: '' 2 checks failed. 
+rderr at 40x:   FAIL a read error from the older file does not replace the newer one's message: 'That file could not be read.'   FAIL a read error from the older file does not clear the newer one's loading mark: ''   FAIL the newer picture still loads: 'That file could not be read.' 3 checks failed. 
+none at 200x: All checks passed. 
+paste at 200x:   FAIL a pasted picture still decoding makes it ask, and is named: ''   FAIL opening anyway says the pasted picture was not used: 'Loading the picture…' 2 checks failed. 
+imerr at 200x:   FAIL an error from the older picture does not replace the newer one's message: 'That file could not be read as an image. Photos in HEIC format often can’t be: save it as a JPEG or PNG and try again.'   FAIL an error from the older picture does not clear the newer one's loading mark: '' 2 checks failed. 
+rderr at 200x:   FAIL a read error from the older file does not replace the newer one's message: 'That file could not be read.'   FAIL a read error from the older file does not clear the newer one's loading mark: ''   FAIL the newer picture still loads: 'That file could not be read.' 3 checks failed. 

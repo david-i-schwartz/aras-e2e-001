@@ -1,0 +1,3 @@
+asked: True
+right after: projMsg= Opened “Other One”. | ask visible= False | name= Other One
+later: empty visible= False | imgMsg= 40 × 40 px loaded. | sampling= nearest | dither= ordered | name= Other One | projMsg= Opened “Other One”.

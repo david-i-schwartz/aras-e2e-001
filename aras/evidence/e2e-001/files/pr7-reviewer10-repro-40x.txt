@@ -1,0 +1,3 @@
+  FAIL opening anyway says the pasted picture was not used: '30 × 20 px loaded.'
+  FAIL the pasted picture does not land later
+2 checks failed.

@@ -1,0 +1,24 @@
+== A1 fold toggle (Parts list) while asking
+ asked: True
+ after Open it, projMsg: Not opened yet: your work changed, so the question below has changed.
+ question: Your work changed while this question was showing. Open “Other One”? It replaces the picture and the settings on screen, and this can’t be undone. To keep them, choose Keep what I have, then Save project file.
+ name: 
+== A2 view switch to Codes while asking
+ projMsg: Not opened yet: your work changed, so the question below has changed.
+ question: Your work changed while this question was showing. Open “Other One”? It replaces the picture and the settings on screen, and this can’t be undone. To keep them, choose Keep what I have, then Save project file.
+== A3 legend colour isolate while asking
+ projMsg: Not opened yet: your work changed, so the question below has changed.
+== B settings only, no picture
+ before: dither ordered sheet b48
+ asked: False projMsg: Opened “Other One”. after: dither none sheet b32
+== C name typed while asking
+ asked again: False projMsg: Opened “Other One”. name now: Other One
+== D picture chosen while asking, Open it before it finishes loading
+ right after Open it: projMsg: Not opened yet: your work changed, so the question below has changed. | asked: True
+ later: empty visible: False name:  srcUrl set: True imgMsg: 40 × 40 px loaded. sampling: nearest
+== E phone 320
+ visible True scrollW<=innerW True [{'x': 47, 'y': 327.78125, 'width': 151.28125, 'height': 44}, {'x': 47, 'y': 379.78125, 'width': 82.40625, 'height': 44}]
+ focus after Keep: projIn
+== E phone 380
+ visible True scrollW<=innerW True [{'x': 47, 'y': 327.6875, 'width': 151.28125, 'height': 44}, {'x': 206.28125, 'y': 327.6875, 'width': 82.40625, 'height': 44}]
+ focus after Keep: projIn

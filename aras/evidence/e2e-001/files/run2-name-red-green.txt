@@ -1,0 +1,28 @@
+== on the change
+  ok   the browser tab says BIG: BLOCK Image Generator
+  ok   the page heading says BIG: BLOCK Image Generator
+  ok   the version is 1.3.2
+  ok   About This Version shows 1.3.2
+  ok   About This Version has a 1.3.2 line naming the new name
+  ok   the old name is left only in the 1.1 history line: 1 line(s)
+  ok   the home-screen name is BIG: BLOCK Image Generator, short name BIG: 'BIG: BLOCK Image Generator'
+  ok   the Add to Home Screen hint uses the new name
+  ok   the site's app list shows BIG: BLOCK Image Generator
+  ok   Start Straight In offers BIG: BLOCK Image Generator
+  ok   the front page no longer shows the old name
+
+All checks passed.
+== on main c06be0f
+  FAIL the browser tab says BIG: BLOCK Image Generator
+  FAIL the page heading says BIG: BLOCK Image Generator
+  FAIL the version is 1.3.2
+  FAIL About This Version shows 1.3.2
+  FAIL About This Version has a 1.3.2 line naming the new name
+  FAIL the old name is left only in the 1.1 history line: 4 line(s)
+  FAIL the home-screen name is BIG: BLOCK Image Generator, short name BIG: 'BIG: Brick Image Generator'
+  FAIL the Add to Home Screen hint uses the new name
+  FAIL the site's app list shows BIG: BLOCK Image Generator
+  FAIL Start Straight In offers BIG: BLOCK Image Generator
+  FAIL the front page no longer shows the old name
+
+11 checks failed.

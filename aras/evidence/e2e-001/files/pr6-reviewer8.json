@@ -1,0 +1,66 @@
+{
+ "reviewer": "claude-independent-8",
+ "commit": "ccc3eb3",
+ "findings": [
+  {
+   "id": "X1",
+   "severity": "P2",
+   "kind": "observed",
+   "file": "aras/consolidate.py",
+   "line": 116,
+   "title": "A reviewer file whose findings are not under the exact key 'findings' contributes nothing, with no warning",
+   "detail": "reviewer_items() reads only data.get('findings') or []. A dict-shaped file that puts its findings under another key ('issues', 'Findings'), a file that is one bare finding object, or one with findings: null plus a summary, gives zero items and no note. The total then reads as if that reviewer found nothing. This contradicts the docstring ('A reviewer file in the wrong shape is not skipped: each entry it can't read as a finding is listed as one') and the intent that the script never loses a finding. Reviewer JSON is model-written, so these shapes are realistic. Round 3 handles list and dict shapes but still has this gap.",
+   "reproduction": "python3 -I <scratch>/reviewer8/repro.py (section C) on a copy of aras/ at ccc3eb3. Output: 'issues_key.json: findings=0 items=0', 'single_obj.json: findings=0 items=0', 'Findings_caps.json: findings=0 items=0', 'findings_null.json: findings=0 items=0'. Each file holds a P1 'Save deletes the file'."
+  },
+  {
+   "id": "X2",
+   "severity": "P2",
+   "kind": "observed",
+   "file": "aras/consolidate.py",
+   "line": 127,
+   "title": "Reviewer finding fields outside a fixed list (description, evidence, steps...) are dropped from the output",
+   "detail": "For each finding object, reviewer_items() copies only id/file/line/severity/kind/title/detail/reproduction. A reviewer that writes its explanation under 'description' or its evidence under 'evidence' has that text silently cut from out.json and the printed list. Inline comments and issue comments keep their whole text, but reviewer findings do not. This breaks 'never lose or cut a finding'.",
+   "reproduction": "python3 -I <scratch>/reviewer8/repro.py (section D). A finding with description 'Steps: open, type, save -> file is empty' and evidence 'out.txt shows 0 bytes'. Output: keys kept ['commit','detail','file','id','is_finding','kind','line','line_as_written','n','on','reproduction','severity','source','title']; '\"Steps: open\" in output: False | \"0 bytes\" in output: False'."
+  },
+  {
+   "id": "X3",
+   "severity": "P2",
+   "kind": "observed",
+   "file": "aras/consolidate.py",
+   "line": 200,
+   "title": "The list says it is complete when CI has created no check runs yet or Codex has not posted its summary yet",
+   "detail": "incomplete is set only by check runs that exist with status != completed, or by a Codex review-state comment that exists. Right after a push, before any check run is created and before Codex posts or updates its summary comment, the result is incomplete=False with no warning. codex_pending() returns [] when there is no state ('empty when done or absent'). RUNBOOK step 5 relies on this warning to tell the builder to re-run, so an early run can be taken as the final list. The docstring promises a warning while a Codex review has 'not yet started'.",
+   "reproduction": "python3 -I <scratch>/reviewer8/repro.py (section A): canned gh api with zero check runs and no issue comments. Output: 'incomplete = False pending_checks = [] pending_reviews = []'."
+  },
+  {
+   "id": "X4",
+   "severity": "P3",
+   "kind": "observed",
+   "file": "aras/consolidate.py",
+   "line": 233,
+   "title": "The 'latest' Codex review state is chosen by string sort of comment ids, so IC:999 sorts after IC:1000",
+   "detail": "build() sorts IC items by their id string ('IC:1000' < 'IC:999'), and codex_pending() takes states[-1] as the latest. When there is more than one Codex summary comment, a stale state can win. With a newer comment showing Codex running on head and an older one showing it completed, the list is reported complete. On PRs #4 to #6 Codex edits a single summary comment, so this needs more than one summary comment to happen (impact limited). No test covers it: mutating states[-1] to states[0], or removing the sort, still passes all tests.",
+   "reproduction": "python3 -I <scratch>/reviewer8/repro.py (section B2): ids 1000 (head, running) and 999 (head, completed). Output: 'incomplete = False [] | sorted ids: ['IC:1000', 'IC:999']'. Mutants 'latest' and 'nopendcodexsort' in <scratch>/reviewer8/m_*/: python3 m_latest/test_consolidate.py -> 'All checks passed.'"
+  },
+  {
+   "id": "X5",
+   "severity": "P2",
+   "kind": "observed",
+   "file": "aras/test_consolidate.py",
+   "line": 135,
+   "title": "Tests do not check that a reviewer finding's detail or reproduction is kept, or that reply dating applies only to replies",
+   "detail": "The core promise is that no finding text is lost. But removing 'detail' or 'reproduction' (or 'kind') from reviewer_items() leaves every test passing. Removing the in_reply_to condition in where_found(), so that any older-commit comment posted after the head counts as on head, also passes. Changing >= to > in the reply-dating comparison passes too. These tests would not catch a regression in the behaviour they were written for.",
+   "reproduction": "Copies of aras/ under <scratch>/reviewer8/m_<name>/ each with one edit, then python3 m_<name>/test_consolidate.py: nodetail -> 'All checks passed.'; norepro -> 'All checks passed.'; nokind -> 'All checks passed.'; noreplycheck -> 'All checks passed.'; gteq -> 'All checks passed.' (control: nosecurity -> '1 checks failed.')."
+  },
+  {
+   "id": "X6",
+   "severity": "P3",
+   "kind": "observed",
+   "file": "aras/RUNBOOK.md",
+   "line": 17,
+   "title": "RUNBOOK gives the footer as 'Generated by Claude Code', but consolidate.py recognises only 'Generated by [Claude Code]'",
+   "detail": "A builder following the runbook literally ('_Generated by Claude Code_') would have every toolkit comment counted as a finding to classify. This over-counts and does not lose findings, but the document and the code disagree on the exact marker the runbook says the code relies on.",
+   "reproduction": "note_for({'login':'david-i-schwartz'}, 'Done.\\n\\n---\\n_Generated by Claude Code_', 'david-i-schwartz') -> None (counted); with '_Generated by [Claude Code](https://claude.ai/code)_' -> 'posted by this toolkit'."
+  }
+ ]
+}

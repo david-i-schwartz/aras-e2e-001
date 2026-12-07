@@ -1,0 +1,51 @@
+== asks first, 390 x 844 light
+  ok   with nothing on screen it opens without asking
+  ok   with a picture on screen it asks first
+  ok   the question names the file and what would be replaced: 'Open “Other One”? It replaces the picture and the settings on screen, and this can’t be undone. To keep them, choose Keep what I have, then Save project file.'
+  ok   focus moves to Keep what I have
+  ok   nothing changes while it asks
+  ok   #projKeep is at least 44 x 44
+  ok   #projGo is at least 44 x 44
+  ok   no sideways scrolling
+  ok   Keep what I have leaves the mosaic alone and says so
+  ok   Escape is the same as Keep what I have
+  ok   Open it opens the project
+  ok   no console errors: 
+== asks first, 1280 x 900 dark
+  ok   with nothing on screen it opens without asking
+  ok   with a picture on screen it asks first
+  ok   the question names the file and what would be replaced: 'Open “Other One”? It replaces the picture and the settings on screen, and this can’t be undone. To keep them, choose Keep what I have, then Save project file.'
+  ok   focus moves to Keep what I have
+  ok   nothing changes while it asks
+  ok   #projKeep is at least 44 x 44
+  ok   #projGo is at least 44 x 44
+  ok   no sideways scrolling
+  ok   Keep what I have leaves the mosaic alone and says so
+  ok   Escape is the same as Keep what I have
+  ok   Open it opens the project
+  ok   no console errors: 
+== work done while the question shows is not replaced unasked (finding C1)
+  ok   it asks first
+  ok   3 edits made while the question shows
+  ok   Open it does not replace edits the question never mentioned
+  ok   it asks again, naming the edits: 'Your work changed while this question was showing. Open “Other One”? It replaces the picture, 3 edits, the undo history and the settings on screen, and this can’t be undone. To keep them, choose Keep what I have, then Save project file.'
+  ok   a second Open it, on the up-to-date question, opens the project
+  ok   no console errors: 
+== edits on the same picture while the question shows (N3)
+  ok   Open it keeps the 3 edits made on the same picture
+  ok   and asks again, naming them: 'Your work changed while this question was showing. Open “Other One”? It replaces the picture, 3 edits, the undo history and the settings on screen, and this can’t be undone. To keep them, choose Keep what I have, then Save project file.'
+  ok   the live message says it has not opened yet and why (N5)
+  ok   no console errors: 
+== settings changed while the question shows (Codex P1 / N1)
+  ok   the question says the settings are replaced: 'Open “Other One”? It replaces the picture and the settings on screen, and this can’t be undone. To keep them, choose Keep what I have, then Save project file.'
+  ok   dithering changed while the question shows (none to fs)
+  ok   Open it does not replace the changed setting
+  ok   it asks again: 'Your work changed while this question was showing. Open “Other One”? It replaces the picture and the settings on screen, and this can’t be undone. To keep them, choose Keep what I have, then Save project file.'
+  ok   no console errors: 
+== edits that Redo could bring back (N2)
+  ok   every edit undone, Redo can bring them back
+  ok   the question names the edits Redo could bring back: 'Open “Other One”? It replaces the picture, edits you could redo and the settings on screen, and this can’t be undone. To keep them, choose Keep what I have, then Save project file.'
+  ok   after Keep what I have, Redo still brings an edit back
+  ok   no console errors: 
+
+All checks passed.

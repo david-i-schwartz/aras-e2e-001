@@ -1,0 +1,11 @@
+UNDO -> {'stored': 1, 'askHidden': False, 'q': 'Your work changed while this question was showing. Open “Saved One”? It replaces the picture, 1 edit and the undo history on screen, and this can’t be undone. To keep them, choose Keep what I have, then Save project file.', 'msg': '', 'focus': 'projKeep', 'name': ''}
+UNDO+REDO -> {'stored': 0, 'askHidden': True, 'q': '', 'msg': 'Opened “Saved One”.', 'focus': 'projIn', 'name': 'Saved One'}
+CLEAR -> {'stored': 0, 'askHidden': False, 'q': 'Your work changed while this question was showing. Open “Saved One”? It replaces the picture and the undo history on screen, and this can’t be undone. To keep them, choose Keep what I have, then Save project file.', 'msg': '', 'focus': 'projKeep', 'name': ''}
+NEWPIC -> {'stored': 0, 'askHidden': False, 'q': 'Your work changed while this question was showing. Open “Saved One”? It replaces the picture on screen, and this can’t be undone. To keep it, choose Keep what I have, then Save project file.', 'msg': '', 'focus': 'projKeep', 'name': ''}
+settings changed while asking: True
+SETTINGS -> {'stored': 0, 'askHidden': True, 'q': '', 'msg': 'Opened “Saved One”.', 'focus': 'projIn', 'name': 'Saved One'}
+settings after open differ from mid: True errs []
+REASK1 -> {'stored': 1, 'askHidden': False, 'q': 'Your work changed while this question was showing. Open “Saved One”? It replaces the picture, 1 edit and the undo history on screen, and this can’t be undone. To keep them, choose Keep what I have, then Save project file.', 'msg': '', 'focus': 'projKeep', 'name': ''}
+REASK2 -> {'stored': 0, 'askHidden': False, 'q': 'Your work changed while this question was showing. Open “Saved One”? It replaces the picture on screen, and this can’t be undone. To keep it, choose Keep what I have, then Save project file.', 'msg': '', 'focus': 'projKeep', 'name': ''}
+FINAL -> {'stored': 0, 'askHidden': True, 'q': '', 'msg': 'Opened “Saved One”.', 'focus': 'projIn', 'name': 'Saved One'}
+[]
