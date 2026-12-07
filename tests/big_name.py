@@ -25,7 +25,8 @@ check(len(olds) == 1 and '<li>1.1 ' in olds[0], f'the old name is left only in t
 
 man = json.loads(read('big', 'manifest.webmanifest'))
 check(man.get('name') == NEW and man.get('short_name') == 'BIG', f'the home-screen name is {NEW}, short name BIG: {man.get("name")!r}')
-check('homeHint({code:"BIG",name:"BLOCK Image Generator"' in app, 'the Add to Home Screen hint uses the new name')
+check(re.search(r'<link rel="manifest" href="manifest\.webmanifest"', app) is not None, 'the app links its manifest, so the home-screen name is used')
+# The Add to Home Screen hint names the app only by its code (BIG) and never shows the full name, so it is not checked here.
 
 front = read('index.html')
 check(f'<b>{NEW}</b>' in front, "the site's app list shows " + NEW)
