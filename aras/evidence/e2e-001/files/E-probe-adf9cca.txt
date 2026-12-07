@@ -1,0 +1,13 @@
+== P1 name only, no picture
+{'ask': False, 'q': '', 'msg': 'Opened “Other One”.', 'name': 'Other One'}
+after reload name: Other One
+== P2 look-around actions while asking (picture on screen)
+tap mark                 reasked=False msg='Opened “Other One”.'
+tap edit + tool fill     reasked=False msg='Opened “Other One”.'
+paper a4                 reasked=False msg='Opened “Other One”.'
+fade off                 reasked=False msg='Opened “Other One”.'
+labels                   reasked=False msg='Opened “Other One”.'
+outlines (joinLines)     reasked=True msg='Not opened yet: your work changed, so the question'
+view tilt                reasked=False msg='Opened “Other One”.'
+view depth               reasked=False msg='Opened “Other One”.'
+zoom                     reasked=False msg='Opened “Other One”.'

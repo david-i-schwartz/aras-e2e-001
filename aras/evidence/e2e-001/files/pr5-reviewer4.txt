@@ -1,0 +1,9 @@
+== A: picture chosen, project opened while it loads, no other work
+after choose: {"ask": false, "q": "", "projMsg": "", "imgMsg": "Loading the picture…", "emptyNote": "Loading the picture…", "empty": true, "name": ""}
+after open: {"ask": false, "q": "", "projMsg": "Opened “Other One”.", "imgMsg": "Loading the picture…", "emptyNote": "Loading the picture…", "empty": true, "name": "Other One"}
+3 s later: {"ask": false, "q": "", "projMsg": "Opened “Other One”.", "imgMsg": "Loading the picture…", "emptyNote": "Loading the picture…", "empty": true, "name": "Other One"}
+== B: settings-only work, question showing, picture chosen, Open it twice
+asked: {"ask": true, "q": "Open “Other One”? It replaces the settings on screen, and this can’t be undone. To keep them, choose Keep what I have, then Save project file.", "projMsg": "", "imgMsg": "", "emptyNote": "", "empty": true, "name": ""}
+re-asked: {"ask": true, "q": "Your work changed while this question was showing. Open “Other One”? It replaces the settings on screen, and this can’t be undone. To keep them, choose Keep what I have, then Save project file.", "projMsg": "Not opened yet: your work changed, so the question below has changed.", "imgMsg": "Loading the picture…", "emptyNote": "Loading the picture…", "empty": true, "name": ""}
+second Open it: {"ask": false, "q": "", "projMsg": "Opened “Other One”.", "imgMsg": "Loading the picture…", "emptyNote": "Loading the picture…", "empty": true, "name": "Other One"}
+3 s later: {"ask": false, "q": "", "projMsg": "Opened “Other One”.", "imgMsg": "Loading the picture…", "emptyNote": "Loading the picture…", "empty": true, "name": "Other One"}

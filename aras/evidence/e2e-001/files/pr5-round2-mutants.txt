@@ -1,0 +1,6 @@
+haswork: 3 failing
+name: 2 failing
+dropmsg: 2 failing
+notset: 6 failing
+noclear: 1 failing
+(each mutant removes one part of the round-2 fix from c9705c5; all caught)

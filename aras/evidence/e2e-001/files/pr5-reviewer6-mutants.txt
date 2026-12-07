@@ -1,0 +1,3 @@
+paste exit 0
+imerr exit 0
+rderr exit 0

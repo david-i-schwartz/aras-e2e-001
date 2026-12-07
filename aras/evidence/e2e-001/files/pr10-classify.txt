@@ -1,0 +1,8 @@
+== m1
+All checks passed.
+== m2
+All checks passed.
+== m3
+All checks passed.
+== m4
+1 checks failed.

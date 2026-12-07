@@ -1,0 +1,115 @@
+== check runs on two pages (object-shaped pages)
+  ok   all 101 check runs are listed (101)
+  ok   the failing check on page two is a finding
+== findings in ordinary comments and review summaries
+  ok   a person's comment with a defect counts as a finding to classify
+  ok   and keeps its whole text
+  ok   a changes-requested review counts, with its whole text and its link
+  ok   Codex status and receipt comments are not findings
+  ok   this toolkit's own comments are not findings
+== inline review comments (Codex P2 on 9b270fd: detail kept; reviewer X1: RC rules tested)
+  ok   a Codex inline comment is a P2 finding
+  ok   an inline comment keeps its whole text, steps included, with no cut
+  ok   this toolkit's own reply in a thread is not a finding
+  ok   a person's reply in a thread counts (reviewer X3: a finding that came back)
+== list pages joined (reviewer X1)
+  ok   review comments on two pages are all listed
+== footer and Codex markers only where they belong (Codex P2 on 9b270fd; reviewer X2)
+  ok   a quote reply of a toolkit comment counts, with its text
+  ok   a person mentioning a Codex marker in prose counts
+  ok   a Codex marker from someone other than Codex counts
+  ok   the real Codex receipt and the toolkit's own comment do not count
+== whole text of comments and reviews, no 4000-character cut (reviewer X4)
+  ok   a 6000-character comment and review keep every character
+== empty reviews (reviewer X5)
+  ok   a Request changes review with no text is listed as a finding
+  ok   an empty commented review (it only wraps inline comments) is not listed
+== checks still running (reviewer X6)
+  ok   running and queued checks are marked pending
+  ok   the list is flagged incomplete: ['phones', 'audit']
+== Claude reviewer files: counted, line numbers coerced, no crash (reviewer X1, X7)
+  ok   a string or junk line does not crash the run (None)
+  ok   every Claude reviewer finding counts
+  ok   line "52" becomes 52; junk becomes none, kept as written
+  ok   lines 50 and 52 from different sources: a duplicate hint
+  ok   lines 50 and 80: no hint
+== duplicate window is 5 lines (reviewer X1)
+  ok   5 lines apart is a hint, 6 is not
+== same input in any order gives the same output (reviewer X1)
+  ok   sorted, CI then Codex then others: ['CI:9', 'RC:1', 'RC:2', 'IC:5', 'RC:4', 'RC:3']
+== findings on the head commit counted apart from older ones (reviewer X8)
+  ok   split count: {'head': 2, 'older': 1, 'no commit': 1}
+== main() writes the file and prints the split count and the warning
+  ok   printed: count on head, older count, and the incomplete warning
+  ok   an older-commit finding is labelled
+== round 3, X2: only the owner's account can post toolkit comments; only the Codex bot posts Codex bookkeeping
+  ok   a footer from another person or another bot does not hide the finding
+  ok   the owner's account with the footer is still set aside
+  ok   a person whose login contains codex is not Codex
+== round 3, X5b: a footer that is not the last line does not count, quoted or not
+  ok   an unquoted footer followed by more text counts as a finding
+== round 3, X5a: outdated inline comments (line is null, original_line is set)
+  ok   the original line is used (50)
+  ok   and duplicate hints still work
+== round 3, X3: a reply posted after the head commit counts on the head
+  ok   root older, later reply on head, earlier reply older: {'RC:10': 'older', 'RC:11': 'head', 'RC:12': 'older'}
+  ok   split count: {'head': 1, 'older': 2, 'no commit': 0}
+== round 3, X1: Codex still reviewing, or not started on the head, makes the list incomplete
+  ok   code running, security running: incomplete=True ['Codex code review is running', 'Codex security review is running']
+  ok   code completed, security running: incomplete=True ['Codex security review is running']
+  ok   code completed, security completed: incomplete=False []
+  ok   a state for an older commit: ['Codex code review has not started on abc1234', 'Codex security review has not started on abc1234']
+  ok   a review state written by someone else is ignored: ['no Codex review state found yet']
+  ok   main() prints the Codex warning
+== round 3, X4: reviewer files in the wrong shape are listed, not skipped
+  ok   shape 1: one finding listed, with its title (['loses work'])
+  ok   findings keyed by id keep their id and severity
+  ok   shape 2: one finding listed, with its title (['P1: Save loses the file name (src/big.html:40)'])
+  ok   shape 3: one finding listed, with its title (['a bare list'])
+  ok   a file that is not JSON is listed as a finding to check, with its text
+== round 4, R1: reviewer files in other shapes are listed whole, never skipped
+  ok   shape 1: one by-hand finding that keeps the file (['reviewer file claude.json: has no "findings" list, so nothing in it could be read as findings'])
+  ok   shape 2: one by-hand finding that keeps the file (['reviewer file claude.json: has no "findings" list, so nothing in it could be read as findings'])
+  ok   shape 3: one by-hand finding that keeps the file (['reviewer file claude.json: has no "findings" list, so nothing in it could be read as findings'])
+  ok   shape 4: one by-hand finding that keeps the file (['reviewer file claude.json: has no "findings" list, so nothing in it could be read as findings'])
+  ok   shape 5: one by-hand finding that keeps the file (['reviewer file claude.json: has no "findings" list, so nothing in it could be read as findings'])
+  ok   an empty "findings" list is a valid answer: no findings
+== round 4, R2/R5: every field a reviewer wrote is kept
+  ok   the finding is kept exactly as written, unknown fields included
+  ok   detail, reproduction and kind are copied out
+  ok   a finding with no title still shows what it says: '{"id": "X2", "description": "only a description"}'
+== round 4, R3: no check runs or no Codex state yet means incomplete
+  ok   right after a push: incomplete, with both reasons (['no check runs yet on abc1234'], ['no Codex review state found yet'])
+  ok   checks finished and Codex done on the head: complete
+  ok   Codex done but a check still running: incomplete
+== round 4, R4: the newest Codex state is chosen by update time, then id, not by text order
+  ok   older id 999 completed, newer id 1000 running: incomplete=True
+  ok   older id 1000 running, newer id 999 completed: incomplete=False
+  ok   same time: the larger id (1000 > 999) wins
+== round 4, R5: reply dating applies only to replies, from the head commit time on
+  ok   a comment that is not a reply keeps its own commit, whenever it was posted
+  ok   a reply posted at the head commit time counts on the head
+== follow-up X1: other top-level content in a reviewer file is listed, not dropped
+  ok   extra keys are one by-hand finding that keeps them (['one', 'reviewer file f.json has more than its findings list (additional_findings, summary)'])
+  ok   a file with only reviewer, commit and findings adds nothing extra
+== follow-up X2: Codex says it has findings on the head but none are listed
+  ok   security review flagged, nothing listed: one finding to check (['CODEX:security_review'])
+  ok   code review flagged and its inline finding is listed: nothing added (['RC:41'])
+  ok   flags on an older commit add nothing
+== follow-up X3/X6: a person or reviewer named ci or codex is neither CI nor Codex
+  ok   a user called ci is not a check run (['no check runs yet on abc1234'])
+  ok   they are labelled as people: user:ci, user:Codex
+  ok   a reviewer called ci is not a check run either
+== follow-up X4: the head commit time cannot be read
+  ok   incomplete, with a warning (['the time of abc1234 could not be read, so replies may be counted as older'])
+== follow-up X5: a Codex state that is valid JSON but not an object
+  ok   state null: no crash, list incomplete (['the latest Codex review state could not be read'])
+  ok   state [1, 2]: no crash, list incomplete (['the latest Codex review state could not be read'])
+  ok   state "text": no crash, list incomplete (['the latest Codex review state could not be read'])
+  ok   state {"code_review": "done"}: no crash, list incomplete (['Codex code review has not started on abc1234', 'Codex security review has not started on abc1234'])
+== follow-up X7: gh() asks GitHub for every page
+  ok   every list call uses --paginate (4 calls)
+== follow-up X8: newest Codex state by update time, not creation time
+  ok   created earlier but updated later wins
+
+All checks passed.

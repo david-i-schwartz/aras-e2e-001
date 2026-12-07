@@ -1,0 +1,17 @@
+IC:1 is_finding= False  
+IC:2 is_finding= True detail_has_tail= False
+IC:3 is_finding= False  
+RC:10 is_finding= True  
+RC:11 is_finding= False  
+CI:30 is_finding= False  
+RV:20 present: False
+ 1 [ci]              phones
+ 2 [codex] FINDING P2  src/big.html:50 P2 save loses name
+ 3 [claude-x] FINDING     src/big.html:52 t  (possible duplicate of 2)
+ 4 [someone]              > Reproduced.
+ 5 [someone] FINDING      Review notes.
+ 6 [someone]              I searched for codex-review-receipt in the log; the export button is broken (P2).
+ 7 [someone]             src/big.html:50 This is still broken on the repair commit: P1 the name is lost again.
+
+3 finding(s) on abc.
+3

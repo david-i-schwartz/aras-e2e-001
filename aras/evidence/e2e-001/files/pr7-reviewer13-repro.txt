@@ -1,0 +1,10 @@
+== site_m4
+  ok   the newer picture still loads: '40 × 40 px loaded.'
+  ok   no console errors: 
+
+All checks passed.
+== site_m3
+  FAIL the newer picture still loads: 'That file could not be read.'
+  ok   no console errors: 
+
+3 checks failed.

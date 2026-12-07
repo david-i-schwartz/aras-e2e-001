@@ -1,0 +1,16 @@
+== X1: hint on the PR build (cba5783)
+iphone 320 aria-label= "Get all of Dave's Interesting Stuff" | BLOCK in card: False | scrollWidth 320
+    Get All of Dave's Interesting Stuff / × /  / Put DIS on your Home Screen: every app and game behind one icon. /  / No Share button? Open this page in Safari first. /  / Show Me How / Already Did It / Not Now
+   title: BIG: BLOCK Image Generator | h1: BIG: BLOCK Image Generator
+iphone 380 aria-label= "Get all of Dave's Interesting Stuff" | BLOCK in card: False | scrollWidth 380
+    Get All of Dave's Interesting Stuff / × /  / Put DIS on your Home Screen: every app and game behind one icon. /  / No Share button? Open this page in Safari first. /  / Show Me How / Already Did It / Not Now
+   title: BIG: BLOCK Image Generator | h1: BIG: BLOCK Image Generator
+android 320 aria-label= 'Put BIG on your Home Screen' | BLOCK in card: False | scrollWidth 320
+    Put BIG on your Home Screen / × /  / It opens like an app, with its own icon. /  / Tap  /  (top right). / Tap Add to Home screen or Install app. / Tap Install or Add. / Not now
+   title: BIG: BLOCK Image Generator | h1: BIG: BLOCK Image Generator
+android 380 aria-label= 'Put BIG on your Home Screen' | BLOCK in card: False | scrollWidth 380
+    Put BIG on your Home Screen / × /  / It opens like an app, with its own icon. /  / Tap  /  (top right). / Tap Add to Home screen or Install app. / Tap Install or Add. / Not now
+   title: BIG: BLOCK Image Generator | h1: BIG: BLOCK Image Generator
+== X2: big_name.py with the manifest link removed
+0
+All checks passed.

@@ -1,0 +1,86 @@
+{
+ "reviewer": "claude-independent-11",
+ "commit": "a32a120",
+ "findings": [
+  {
+   "id": "X1",
+   "severity": "P2",
+   "kind": "observed",
+   "file": "aras/consolidate.py",
+   "line": 126,
+   "title": "Reviewer file with a valid \"findings\" list silently drops every other top-level field, including extra findings",
+   "detail": "reviewer_items() reads only data['findings'] (and 'reviewer'/'commit') once 'findings' is a list. Anything else the reviewer wrote at the top level (e.g. 'additional_findings', 'summary', 'notes') appears nowhere in OUT.json or the printed list, with no note. 'raw' is kept per finding, not per file. The stated intent is that the script never loses a finding and keeps reviewer findings exactly as written; reviewer JSON is model-written and does drift in shape (the code already handles several drifts), so this loses findings without warning. Only files with no findings list at all get the whole-file by-hand item.",
+   "reproduction": "python3 -I <scratch>/reviewer11/probe.py <scratch>/reviewer11/base/consolidate.py (section A): file {'reviewer':'claude-r','commit':'abc1234','findings':[{'id':'X1','title':'one'}],'additional_findings':[{'id':'X2','severity':'P1','title':'Save deletes the project'}],'summary':'P1 also: export is broken'} with CI done and Codex completed -> output: findings 1 incomplete False X2 present anywhere: False summary present: False"
+  },
+  {
+   "id": "X2",
+   "severity": "P2",
+   "kind": "hypothesis",
+   "file": "aras/consolidate.py",
+   "line": 212,
+   "title": "Codex state's has_any_findings / has_unresolved_findings is ignored, and the Codex summary comment is set aside whole",
+   "detail": "The real Codex review-state on PR #6 carries has_any_findings and has_unresolved_findings per review (plus a separate codex-security-review marker). codex_pending() checks only commit_sha and status, and the summary comment that holds the state is excluded as 'Codex status or receipt'. If Codex's security review reports findings anywhere other than inline review comments (e.g. in that summary or via the security-review surface), the list is called complete with zero Codex findings on the head while the state itself says has_any_findings: true. No cross-check flags the mismatch. Not shown because the security review on a32a120 was still running.",
+   "reproduction": "gh api repos/david-i-schwartz/aras-e2e-001/issues/6/comments shows the state JSON with has_any_findings/has_unresolved_findings fields; grep consolidate.py: those fields are never read."
+  },
+  {
+   "id": "X3",
+   "severity": "P3",
+   "kind": "observed",
+   "file": "aras/consolidate.py",
+   "line": 249,
+   "title": "'Check runs exist' evidence is any item whose source is 'ci', so a user or reviewer named 'ci' marks CI as present",
+   "detail": "build() tests any(i['source']=='ci'), but source is also the GitHub login for people (who()) and the 'reviewer' string from a reviewer file. With zero check runs, a comment from login 'ci' or a reviewer file with \"reviewer\":\"ci\" removes the 'no check runs yet' reason and the list is reported complete. This breaks the 'complete only on positive evidence' rule. It should count the collected check runs, not source labels.",
+   "reproduction": "probe.py sections B/B2: no check runs, Codex completed on head, plus an issue comment by login 'ci' -> incomplete False pending_checks []; same with reviewer file {'reviewer':'ci',...} -> incomplete False pending_checks []"
+  },
+  {
+   "id": "X4",
+   "severity": "P3",
+   "kind": "observed",
+   "file": "aras/consolidate.py",
+   "line": 205,
+   "title": "If the head commit lookup fails, replies on the head are silently counted as older and the list still says complete",
+   "detail": "head_time() swallows every exception and returns None; where_found() then never dates replies onto the head. The head count drops with no warning and 'incomplete' stays False, so a finding that came back after a fix is reported as old.",
+   "reproduction": "probe.py section C: commits/{sha} call raises CalledProcessError, a reply posted 2026-12-06 after the head -> by commit {'head': 0, 'older': 2, 'no commit': 0} incomplete False warnings [] []"
+  },
+  {
+   "id": "X5",
+   "severity": "P3",
+   "kind": "observed",
+   "file": "aras/consolidate.py",
+   "line": 224,
+   "title": "A Codex review state that is valid JSON but not an object crashes the run",
+   "detail": "codex_pending() handles unparseable JSON but calls state.get() on whatever parsed; 'null', a list or a string raises AttributeError and no list is written, unlike every other malformed-input path, which degrades to a warning.",
+   "reproduction": "probe.py section D: Codex bot comment '<!-- codex-review-state:v1 null -->' -> CRASH AttributeError(\"'NoneType' object has no attribute 'get'\")"
+  },
+  {
+   "id": "X6",
+   "severity": "P3",
+   "kind": "observed",
+   "file": "aras/consolidate.py",
+   "line": 67,
+   "title": "A person whose login is exactly 'codex' is labelled and sorted as Codex",
+   "detail": "who() returns the raw login for non-bots, so a User 'codex' gets source 'codex', sorts with Codex (SOURCE_ORDER 1) and is printed as [codex]. The tests claim 'a person whose login contains codex is not Codex' but only test 'codex-fan'. The finding is still counted, so impact is attribution only.",
+   "reproduction": "probe.py section E: review comment by {'login':'codex','type':'User'} -> [('RC:12', 'codex')]"
+  },
+  {
+   "id": "X7",
+   "severity": "P3",
+   "kind": "observed",
+   "file": "aras/test_consolidate.py",
+   "line": 95,
+   "title": "Pagination test still passes when --paginate is removed, so it doesn't guard against losing pages",
+   "detail": "The fake subprocess.run ignores the command flags and always returns both pages, so the 'list pages joined' and two-page check-run tests only test the parser. Removing '--paginate' from gh(), which would drop every comment after the first 100 in real use, passes all tests.",
+   "reproduction": "Copy aras/ to scratch, replace \"['gh', 'api', '--paginate', path]\" with \"['gh', 'api', path]\" in consolidate.py, run python3 test_consolidate.py -> rc=0, 0 FAIL lines"
+  },
+  {
+   "id": "X8",
+   "severity": "P3",
+   "kind": "observed",
+   "file": "aras/test_consolidate.py",
+   "line": 305,
+   "title": "'Newest Codex state by update time' test doesn't distinguish updated_at from created_at",
+   "detail": "timed() sets created_at == updated_at, so changing the sort key in codex_pending() from 'updated' to 'posted' (created_at) passes. Codex edits one summary comment in place, so creation time alone would pick a stale state; the test doesn't catch that regression.",
+   "reproduction": "In a scratch copy, replace \"key=lambda i: (i.get('updated') or '', i.get('num') or 0)\" with \"key=lambda i: (i.get('posted') or '', i.get('num') or 0)\", run test_consolidate.py -> rc=0, 0 FAIL lines"
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+--- A: no check runs yet, no Codex summary yet
+incomplete = False pending_checks = [] pending_reviews = []
+--- B: two Codex state comments, ids 999 (old commit, completed) and 1000 (head, running)
+pending_reviews = ['Codex code review has not started on abc1234', 'Codex security review has not started on abc1234']
+head state completed in newest comment 1000, stale running in 999 -> incomplete = True ['Codex code review is running', 'Codex security review is running']
+--- C: reviewer files whose findings are not under "findings"
+issues_key.json: findings=0 items=0
+single_obj.json: findings=0 items=0
+Findings_caps.json: findings=0 items=0
+findings_null.json: findings=0 items=0
+--- D: finding fields outside the fixed list are dropped
+keys kept: ['commit', 'detail', 'file', 'id', 'is_finding', 'kind', 'line', 'line_as_written', 'n', 'on', 'reproduction', 'severity', 'source', 'title']
+"Steps: open" in output: False | "0 bytes" in output: False
+--- B2: newest state comment 1000 says running on head, older 999 says completed on head
+incomplete = False [] | sorted ids: ['IC:1000', 'IC:999']
