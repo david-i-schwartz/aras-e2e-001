@@ -273,60 +273,65 @@ with sync_playwright() as p:
     print('== the paste box and stale picture errors (follow-up to the 1.3.1 review)')
     PIC_URL = 'data:image/png;base64,' + base64.b64encode(png(30, 20, 200)).decode()
     BROKEN_URL = 'data:image/png;base64,AAAA'
-    # make each <img> load wait, so a pasted picture is still decoding when the project is opened
-    SLOW_IMG = """ms => { const set = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src').set;
+    # Hold every picture load and every file read until the test releases it, so the order of events
+    # is set by the test and not by timers, however slow the runner is.
+    HOLD = """() => {
+        const set = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src').set;
+        window.heldImgs = []; window.imgsDone = 0;
         Object.defineProperty(HTMLImageElement.prototype, 'src', { configurable: true,
-          get() { return this.getAttribute('src') || '' }, set(v) { setTimeout(() => set.call(this, v), ms) } }) }"""
+          get() { return this.getAttribute('src') || '' },
+          set(v) { const im = this; window.heldImgs.push(() => { const done = () => window.imgsDone++;
+            im.addEventListener('load', done, { once: true }); im.addEventListener('error', done, { once: true }); set.call(im, v) }) } });
+        const read = FileReader.prototype.readAsDataURL; window.heldReads = [];
+        FileReader.prototype.readAsDataURL = function (f) { const me = this;
+          window.heldReads.push({ ok: () => read.call(me, f), fail: () => me.onerror && me.onerror(new ProgressEvent('error')) }) } }"""
     PASTE = """url => { const b = [...document.querySelectorAll('.pasteBox')].find(x => x.offsetParent) || document.querySelector('.pasteBox');
         b.innerHTML = '<img src="' + url + '">'; b.dispatchEvent(new Event('input', { bubbles: true })) }"""
-    SLOW_READ = """() => { const read = FileReader.prototype.readAsDataURL;
-        FileReader.prototype.readAsDataURL = function (f) { setTimeout(() => read.call(this, f), 1500) } }"""
+    def until(pg, js, ms=30000):
+        try: pg.wait_for_function(js, timeout=ms)
+        except Exception: pass   # the check that follows reports what went wrong
+    ANSWERED = "!document.getElementById('projAsk').hidden || /Opened/.test(document.getElementById('projMsg').textContent)"
+    def msg(pg): return pg.inner_text('#imgMsg')
 
     ctx, pg, errs = new_page(br, 380, 844, 'light')
-    pg.evaluate(SLOW_IMG, 1500)
-    pg.evaluate(PASTE, PIC_URL); pg.wait_for_timeout(200)
-    open_project(pg)
+    pg.evaluate(HOLD)
+    pg.evaluate(PASTE, PIC_URL); until(pg, 'window.heldImgs.length === 1')
+    check(pg.evaluate('window.heldImgs.length') == 1 and 'Loading' in msg(pg), 'setup: the pasted picture is held while decoding')
+    open_project(pg); until(pg, ANSWERED)
     check('still loading' in asked(pg), f'a pasted picture still decoding makes it ask, and is named: {asked(pg)!r}')
     if pg.is_visible('#projGo'): pg.click('#projGo')
-    pg.wait_for_timeout(300)
-    check('not used' in pg.inner_text('#imgMsg'), f'opening anyway says the pasted picture was not used: {pg.inner_text("#imgMsg")!r}')
-    pg.wait_for_timeout(2000)
-    check(pg.is_visible('#empty'), 'the pasted picture does not land later')
+    until(pg, "/Opened/.test(document.getElementById('projMsg').textContent)")
+    check('not used' in msg(pg), f'opening anyway says the pasted picture was not used: {msg(pg)!r}')
+    pg.evaluate('window.heldImgs[0]()'); until(pg, 'window.imgsDone >= 1'); pg.wait_for_timeout(200)
+    check(pg.evaluate('window.imgsDone') >= 1 and pg.is_visible('#empty'), 'the pasted picture, once decoded, does not land on the opened project')
     ctx.close()
 
     ctx, pg, errs = new_page(br, 380, 844, 'light')
-    # hold the first <img> load until the test releases it, so the older picture's error comes
-    # after the newer picture has started loading, however slow the runner is
-    pg.evaluate("""() => { const set = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src').set; let held = false;
-        Object.defineProperty(HTMLImageElement.prototype, 'src', { configurable: true,
-          get() { return this.getAttribute('src') || '' },
-          set(v) { if (held) return set.call(this, v); held = true; window.releaseOld = () => set.call(this, v) } }) }""")
-    pg.evaluate(SLOW_READ)
-    pg.evaluate(PASTE, BROKEN_URL)                              # an older picture that will fail to decode, held
-    pg.locator('input.fileIn').first.set_input_files(PIC_B)     # a newer picture, still being read for 1.5 s
-    check(pg.evaluate("typeof window.releaseOld") == 'function' and 'Loading' in pg.inner_text('#imgMsg'), 'setup: the older picture is held and the newer one is loading')
-    pg.evaluate("window.releaseOld()"); pg.wait_for_timeout(400)   # now the older picture fails
-    check('Loading' in pg.inner_text('#imgMsg'), f'an error from the older picture does not replace the newer one\'s message: {pg.inner_text("#imgMsg")!r}')
-    open_project(pg)
+    pg.evaluate(HOLD)
+    pg.evaluate(PASTE, BROKEN_URL); until(pg, 'window.heldImgs.length === 1')   # an older picture that will fail to decode
+    pg.locator('input.fileIn').first.set_input_files(PIC_B); until(pg, 'window.heldReads.length === 1')   # a newer picture, still being read
+    check(pg.evaluate('window.heldImgs.length') == 1 and pg.evaluate('window.heldReads.length') == 1 and 'Loading' in msg(pg),
+          'setup: the older picture and the newer file read are both held')
+    pg.evaluate('window.heldImgs[0]()'); until(pg, 'window.imgsDone >= 1'); pg.wait_for_timeout(200)   # now the older picture fails
+    check(pg.evaluate('window.imgsDone') >= 1 and 'Loading' in msg(pg), f'an error from the older picture does not replace the newer one\'s message: {msg(pg)!r}')
+    open_project(pg); until(pg, ANSWERED)
     check('still loading' in asked(pg), f'an error from the older picture does not clear the newer one\'s loading mark: {asked(pg)!r}')
     if pg.is_visible('#projKeep'): pg.click('#projKeep')
     ctx.close()
 
     ctx, pg, errs = new_page(br, 380, 844, 'light')
-    pg.evaluate("""() => { const read = FileReader.prototype.readAsDataURL; let n = 0;
-        FileReader.prototype.readAsDataURL = function (f) { const me = this;
-          if (n++ === 0) window.failOld = () => me.onerror && me.onerror(new ProgressEvent('error'));   // the first read fails when the test says
-          else setTimeout(() => read.call(me, f), 1500) } }""")
-    pg.locator('input.fileIn').first.set_input_files(PIC_A)
-    pg.locator('input.fileIn').first.set_input_files(PIC_B)
-    check(pg.evaluate("typeof window.failOld") == 'function' and 'Loading' in pg.inner_text('#imgMsg'), 'setup: the older read is held and the newer one is loading')
-    pg.evaluate("window.failOld()"); pg.wait_for_timeout(400)
-    check('Loading' in pg.inner_text('#imgMsg'), f'a read error from the older file does not replace the newer one\'s message: {pg.inner_text("#imgMsg")!r}')
-    open_project(pg)
+    pg.evaluate(HOLD)
+    pg.locator('input.fileIn').first.set_input_files(PIC_A); until(pg, 'window.heldReads.length === 1')
+    pg.locator('input.fileIn').first.set_input_files(PIC_B); until(pg, 'window.heldReads.length === 2')
+    check(pg.evaluate('window.heldReads.length') == 2 and 'Loading' in msg(pg), 'setup: both file reads are held')
+    pg.evaluate('window.heldReads[0].fail()')                    # the older read fails
+    check('Loading' in msg(pg), f'a read error from the older file does not replace the newer one\'s message: {msg(pg)!r}')
+    open_project(pg); until(pg, ANSWERED)
     check('still loading' in asked(pg), f'a read error from the older file does not clear the newer one\'s loading mark: {asked(pg)!r}')
     if pg.is_visible('#projKeep'): pg.click('#projKeep')
-    pg.wait_for_timeout(2000)
-    check(not pg.is_visible('#empty') and 'loaded' in pg.inner_text('#imgMsg'), 'the newer picture still loads')
+    pg.evaluate('window.heldReads[1].ok()'); until(pg, 'window.heldImgs.length === 1')
+    pg.evaluate('window.heldImgs.length && window.heldImgs[0]()'); until(pg, "/loaded/.test(document.getElementById('imgMsg').textContent)")
+    check(not pg.is_visible('#empty') and 'loaded' in msg(pg), f'the newer picture still loads: {msg(pg)!r}')
     check(not errs, 'no console errors: ' + '; '.join(errs[:3]))
     ctx.close()
     br.close()
