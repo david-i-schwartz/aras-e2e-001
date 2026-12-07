@@ -65,12 +65,16 @@ def ic(i, login, body):
 def gh_pages(*pages):
     return ''.join(json.dumps(p) for p in pages)
 HEAD_DATE = '2026-12-05T12:00:00Z'
+CMDS = []
 def canned(checks=(), comments=(), issues=(), reviews=(), comment_pages=None):
     pages = {f'repos/{R}/pulls/1/comments': comment_pages or json.dumps(list(comments)),
              f'repos/{R}/issues/1/comments': json.dumps(list(issues)), f'repos/{R}/pulls/1/reviews': json.dumps(list(reviews))}
     def fake(cmd, **kw):
+        CMDS.append(cmd)
         path = cmd[-1]
         if path.startswith(f'repos/{R}/commits/'):
+            if 'check-runs' not in path and HEAD_DATE is None:
+                raise c.subprocess.CalledProcessError(1, cmd)
             if 'check-runs' in path:
                 return types.SimpleNamespace(stdout=json.dumps({'check_runs': list(checks)}))
             return types.SimpleNamespace(stdout=json.dumps({'commit': {'committer': {'date': HEAD_DATE}}}))
@@ -321,6 +325,74 @@ on = {i['id']: i['on'] for i in c.build(R, '1', 'abc1234', [])['items']}
 check(on['RC:30'] == 'older', 'a comment that is not a reply keeps its own commit, whenever it was posted')
 check(on['RC:32'] == 'head', 'a reply posted at the head commit time counts on the head')
 os.remove(cf)
+
+tmpf = os.path.join(tmp, 'f.json')
+print('== follow-up X1: other top-level content in a reviewer file is listed, not dropped')
+json.dump({'reviewer': 'claude-r', 'commit': 'abc1234', 'findings': [{'id': 'X1', 'title': 'one'}],
+           'additional_findings': [{'id': 'X2', 'severity': 'P1', 'title': 'Save deletes the project'}], 'summary': 'P1 also: export is broken'}, open(tmpf, 'w'))
+canned()
+it = c.build(R, '1', 'abc1234', [tmpf])['items']
+other = [i for i in it if i['id'].endswith(':other')]
+check(len(other) == 1 and other[0]['is_finding'] and 'Save deletes the project' in json.dumps(other[0]['raw']) and 'export is broken' in json.dumps(other[0]['raw']),
+      f'extra keys are one by-hand finding that keeps them ({[i["title"] for i in it]})')
+json.dump({'reviewer': 'claude-r', 'commit': 'abc1234', 'findings': [{'id': 'X1', 'title': 'one'}]}, open(tmpf, 'w')); canned()
+check(not any(i['id'].endswith(':other') for i in c.build(R, '1', 'abc1234', [tmpf])['items']), 'a file with only reviewer, commit and findings adds nothing extra')
+
+print('== follow-up X2: Codex says it has findings on the head but none are listed')
+def flagged(code_has, sec_has, sha='abc1234'):
+    st = {'code_review': {'commit_sha': sha, 'status': 'completed', 'has_any_findings': code_has},
+          'security_review': {'commit_sha': sha, 'status': 'completed', 'has_any_findings': sec_has}}
+    return ic(40, CODEX, '<!-- codex-review-state:v1 ' + json.dumps(st) + ' -->')
+canned(checks=[check_run(1)], issues=[flagged(False, True)])
+res = c.build(R, '1', 'abc1234', [])
+ids = [i['id'] for i in res['items'] if i['is_finding']]
+check(ids == ['CODEX:security_review'] and res['findings'] == 1 and res['findings_by_commit']['head'] == 1, f'security review flagged, nothing listed: one finding to check ({ids})')
+canned(checks=[check_run(1)], issues=[flagged(True, False)], comments=[rc(41, CODEX, 'P2 real inline finding', commit='abc1234')])
+ids = [i['id'] for i in c.build(R, '1', 'abc1234', [])['items'] if i['is_finding']]
+check(ids == ['RC:41'], f'code review flagged and its inline finding is listed: nothing added ({ids})')
+canned(checks=[check_run(1)], issues=[flagged(True, True, sha='0ld0ld0')])
+ids = [i['id'] for i in c.build(R, '1', 'abc1234', [])['items'] if i['id'].startswith('CODEX:')]
+check(ids == [], 'flags on an older commit add nothing')
+
+print('== follow-up X3/X6: a person or reviewer named ci or codex is neither CI nor Codex')
+canned(issues=[flagged(False, False), ic(42, 'ci', 'I am a person called ci'), ic(43, 'Codex', 'I am a person called Codex')])
+res = c.build(R, '1', 'abc1234', [])
+src = {i['id']: i['source'] for i in res['items']}
+check(res['incomplete'] and 'no check runs yet on abc1234' in res['pending_checks'], f'a user called ci is not a check run ({res["pending_checks"]})')
+check(src['IC:42'] == 'user:ci' and src['IC:43'] == 'user:Codex', f'they are labelled as people: {src["IC:42"]}, {src["IC:43"]}')
+json.dump({'reviewer': 'ci', 'commit': 'abc1234', 'findings': [{'id': 'X1', 'title': 'one'}]}, open(tmpf, 'w'))
+canned(issues=[flagged(False, False)])
+res = c.build(R, '1', 'abc1234', [tmpf])
+check(res['incomplete'] and [i['source'] for i in res['items'] if i['is_finding']] == ['reviewer:ci'], 'a reviewer called ci is not a check run either')
+
+print('== follow-up X4: the head commit time cannot be read')
+HEAD_DATE = None
+canned(checks=[check_run(1)], issues=[flagged(False, False)],
+       comments=[rc(50, CODEX, 'P2 root', commit='aaaaaaa'), rc(51, 'someone', 'Still broken.', commit='aaaaaaa', reply=50, posted='2026-12-09T00:00:00Z')])
+res = c.build(R, '1', 'abc1234', [])
+check(res['incomplete'] and any('could not be read' in r for r in res['pending_reviews']), f'incomplete, with a warning ({res["pending_reviews"]})')
+HEAD_DATE = '2026-12-05T12:00:00Z'
+
+print('== follow-up X5: a Codex state that is valid JSON but not an object')
+for bad in ('null', '[1, 2]', '"text"', '{"code_review": "done"}'):
+    canned(checks=[check_run(1)], issues=[ic(60, CODEX, f'<!-- codex-review-state:v1 {bad} -->')])
+    try:
+        res = c.build(R, '1', 'abc1234', []); ok = res['incomplete']
+    except Exception as e:
+        ok = False; res = {'pending_reviews': repr(e)}
+    check(ok, f'state {bad}: no crash, list incomplete ({res["pending_reviews"]})')
+
+print('== follow-up X7: gh() asks GitHub for every page')
+CMDS.clear(); canned(); c.build(R, '1', 'abc1234', [])
+lists = [cmd for cmd in CMDS if '/comments' in cmd[-1] or '/reviews' in cmd[-1] or 'check-runs' in cmd[-1]]
+check(len(lists) == 4 and all('--paginate' in cmd for cmd in lists), f'every list call uses --paginate ({len(lists)} calls)')
+
+print('== follow-up X8: newest Codex state by update time, not creation time')
+a_ = state_comment(70, 'running', 'running', sha='abc1234'); a_['created_at'] = '2026-12-06T12:00:00Z'; a_['updated_at'] = '2026-12-06T12:00:00Z'
+b_ = state_comment(71, 'completed', 'completed', sha='abc1234'); b_['created_at'] = '2026-12-06T09:00:00Z'; b_['updated_at'] = '2026-12-06T13:00:00Z'
+canned(checks=[check_run(1)], issues=[a_, b_])
+check(not c.build(R, '1', 'abc1234', [])['incomplete'], 'created earlier but updated later wins')
+os.remove(tmpf)
 
 print('\nAll checks passed.' if not fails else f'\n{len(fails)} checks failed.')
 sys.exit(1 if fails else 0)
