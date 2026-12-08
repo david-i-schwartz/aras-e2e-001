@@ -1,6 +1,6 @@
 import sys,os
 sys.argv=[sys.argv[0],sys.argv[1]]
-exec(open(os.path.join(os.path.dirname(__file__),'explore.py')).read().split("with sync_playwright")[0])
+exec(open(os.path.join(os.path.dirname(__file__),'rev4-explore.py')).read().split("with sync_playwright")[0])
 def cols(pg):
     # x-centroid of kept studs
     return pg.evaluate("""()=>{const W=+document.getElementById('sizeInfo').innerText.match(/(\\d+) × (\\d+) studs/)[1];let s=0,n=0;document.querySelectorAll('#studs [data-i]:not(.peg)').forEach(e=>{s+=(+e.dataset.i)%W;n++});return [n,n?s/n:null]}""")

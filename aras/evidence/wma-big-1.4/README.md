@@ -13,6 +13,6 @@ This is the record of the first run of the multi-AI review loop on the real site
   - `shot-*.png`: phone screenshots.
 - `scripts/` holds:
   - `big_keep_shape.py`: the feature test. Run it from a built site folder with `python3 big_keep_shape.py .`, using Python Playwright.
-  - `revN-*.py`: the reviewers' reproduction scripts.
+  - `revN-*.py`: the reviewers' reproduction scripts. Most take the built site folder as their argument. The `rev1-*.py` scripts expect a site served at http://127.0.0.1:8765/ and take the folder holding `sq.png` and `wide.png` (this folder) as their argument. `rev4-tied.py` and `rev4-newpic.py` load `rev4-explore.py` from beside them.
 
 These are records, not tests: nothing here runs in CI. Paths written as `<scratch>/...` were the session's temporary folder.

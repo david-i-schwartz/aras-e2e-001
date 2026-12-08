@@ -1,5 +1,5 @@
 import sys,os
-exec(open(os.path.join(os.path.dirname(__file__),'explore.py')).read().split("with sync_playwright")[0])
+exec(open(os.path.join(os.path.dirname(__file__),'rev4-explore.py')).read().split("with sync_playwright")[0])
 with sync_playwright() as p:
     br=p.chromium.launch();ctx,pg,errs=opn(br);pic(pg);pg.click('#keepOn');pg.wait_for_timeout(300)
     pg.click('[data-k="img.keepShape"][data-v="rect"]');pg.wait_for_timeout(300)
