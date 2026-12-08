@@ -1,0 +1,10 @@
+### big_smoke
+All checks passed.
+### big_confirm_open
+All checks passed.
+### big_name
+All checks passed.
+### phones
+All checks passed.
+### house_rules
+All checks passed.

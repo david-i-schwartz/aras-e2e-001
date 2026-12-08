@@ -1,0 +1,6 @@
+resized instead: True
+msg Keeping the oval: 1,009 studs outside it are left empty.
+errs []
+resized instead: True
+msg Keeping the oval: 1,019 studs outside it are left empty.
+errs []

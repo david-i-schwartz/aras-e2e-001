@@ -1,0 +1,26 @@
+== red: base 1.3.2 (d1b28fc)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+== mutant m_noempty
+  FAIL the oval keeps 1024 of 1024 studs
+  FAIL the message counts exactly the emptied studs (0): 'Keeping the oval: 552 studs outside it are left empty.'
+  FAIL the four corner studs are empty
+  FAIL a rectangle the same size keeps more than the oval (1024 > 1024) and less than all (1024)
+  FAIL the rectangle empties the corner and keeps the middle
+  FAIL undo takes both edits back, and the shape still empties the corner
+== mutant m_ovalrect
+  FAIL a rectangle the same size keeps more than the oval (572 > 572) and less than all (1024)
+1 checks failed.
+== mutant m_nodrag
+  FAIL dragging inside the shape moves the shape (0.325 -> 0.325) and not the crop
+  FAIL dragging the bottom-right handle makes the shape smaller and keeps its top-left corner
+2 checks failed.
+== mutant m_notidy
+  FAIL an unknown shape opens as keep=True, oval: (True, 'oval', None)
+1 checks failed.
+== mutant m_crop
+  FAIL the middle stud is kept
+  FAIL the rectangle empties the corner and keeps the middle
+  FAIL painting a stud outside the shape fills it
+playwright._impl._errors.TimeoutError: Page.click: Timeout 30000ms exceeded.
+== green: 1.4 build
+All checks passed.

@@ -1,0 +1,10 @@
+== /home/user/aras-e2e-001/tests/big_smoke.py
+All checks passed.
+== /home/user/aras-e2e-001/tests/big_confirm_open.py
+All checks passed.
+== /home/user/aras-e2e-001/tests/big_name.py
+All checks passed.
+== tools/tests/phones.py
+All checks passed.
+== tools/tests/house_rules.py
+All checks passed.

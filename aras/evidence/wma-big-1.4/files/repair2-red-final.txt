@@ -1,0 +1,9 @@
+### old 7761761
+  FAIL there are Drag moves buttons Crop and Shape
+  FAIL the message gives the same number with Leave background empty on (552 then 0)
+2 checks failed.
+### mutant: shape not counted as work
+  FAIL there are Drag moves buttons Crop and Shape
+  FAIL the message gives the same number with Leave background empty on (552 then 0)
+  FAIL ticking Keep only a shape while the question shows makes Open it ask again, and the shape stays on
+3 checks failed.
