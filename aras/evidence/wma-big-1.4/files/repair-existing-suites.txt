@@ -1,0 +1,18 @@
+### big_smoke
+  ok   no requests to other sites: 
+
+All checks passed.
+### big_confirm_open
+  ok   no console errors: 
+
+All checks passed.
+### big_name
+  ok   the front page no longer shows the old name
+
+All checks passed.
+### phones
+
+All checks passed.
+### house_rules
+
+All checks passed.

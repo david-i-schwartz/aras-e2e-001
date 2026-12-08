@@ -1,0 +1,11 @@
+### real eabbcb0
+  ok   moving the shape right moves the kept studs right (mean column 15.5 -> 21.5)
+  ok   moving the crop right leaves the shape on the picture, so the kept studs move left on the board (mean column 21.5 -> 12.4)
+All checks passed.
+### reviewer mutant mut_M13
+  FAIL moving the shape right moves the kept studs right (mean column 15.5 -> 15.5)
+  FAIL moving the crop right leaves the shape on the picture, so the kept studs move left on the board (mean column 15.5 -> 15.5)
+2 checks failed.
+### reviewer mutant mut_M9
+  FAIL moving the crop right leaves the shape on the picture, so the kept studs move left on the board (mean column 18.8 -> 18.8)
+1 checks failed.

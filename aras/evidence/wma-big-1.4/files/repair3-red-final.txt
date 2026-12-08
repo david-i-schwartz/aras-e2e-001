@@ -1,0 +1,14 @@
+### old a1da3d5
+  FAIL 1280 px: a 30 x 30 px shape dragged from its middle moves and keeps its size (0.076 x 0.152 -> 0.063 x 0.178, x 0.325 -> 0.401)
+  FAIL 380 px: a 30 x 30 px shape dragged from its middle moves and keeps its size (0.101 x 0.201 -> 0.185 x 0.235, x 0.325 -> 0.325)
+2 checks failed.
+### reviewer mutant m1
+  FAIL 1280 px: a 30 x 30 px shape dragged from its middle moves and keeps its size (0.076 x 0.152 -> 0.063 x 0.178, x 0.325 -> 0.401)
+  FAIL 380 px: a 30 x 30 px shape dragged from its middle moves and keeps its size (0.101 x 0.201 -> 0.185 x 0.235, x 0.325 -> 0.325)
+  FAIL a saved box off the picture is pulled back onto it on reopening ({'x': 2, 'y': -1, 'w': 5, 'h': 0.5})
+3 checks failed.
+### reviewer mutant m5
+  FAIL 1280 px: a 30 x 30 px shape dragged from its middle moves and keeps its size (0.076 x 0.152 -> 0.063 x 0.178, x 0.325 -> 0.401)
+  FAIL 380 px: a 30 x 30 px shape dragged from its middle moves and keeps its size (0.101 x 0.201 -> 0.185 x 0.235, x 0.325 -> 0.325)
+  FAIL a press inside the oval's box but outside the oval does not move the shape
+3 checks failed.
