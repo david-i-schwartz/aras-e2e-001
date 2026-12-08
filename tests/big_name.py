@@ -16,10 +16,12 @@ def read(*p):
 
 app = read('big', 'index.html')
 check(f'<title>{NEW}</title>' in app, 'the browser tab says ' + NEW)
-check(f'<h1>{NEW}</h1>' in app, 'the page heading says ' + NEW)
+# From BIG 1.5 the heading also holds the ? that opens the text about the app (house rule 10), so the heading is the name alone or the name then that ?
+check(re.search(re.escape(f'<h1>{NEW}') + r'(?:</h1>| <button type="button" class="q"[^>]*>\?</button></h1>)', app) is not None, 'the page heading says ' + NEW)
 m = re.search(r"const VERSION='([0-9.]+)';", app)
 ver = m.group(1) if m else None
-summ = re.search(r'About This Version <span class="sub">([0-9.]+) · ([^<]+)</span>', app)
+# From BIG 1.5 About This Version is This Version, a fold-out inside About (house rule 10)
+summ = re.search(r'(?:About This Version|<h3>This Version) <span class="sub">([0-9.]+) · ([^<]+)</span>', app)
 top = re.search(r'<li>([0-9.]+) \(([^)]+)\):', app)   # the newest line in About This Version
 check(ver is not None and summ is not None and summ.group(1) == ver, f'About This Version shows the current version: {summ and summ.group(1)!r}, VERSION {ver!r}')
 check(top is not None and top.group(1) == ver and summ is not None and summ.group(2) == top.group(2),
