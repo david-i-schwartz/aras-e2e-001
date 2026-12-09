@@ -1,0 +1,27 @@
+== big_smoke
+  ok   it says the file is not a BIG project
+  ok   and the open mosaic is left alone, every quantity included
+  ok   no console errors: 
+  ok   no requests to other sites: 
+
+All checks passed.
+== big_confirm_open
+  ok   a read error from the older file does not replace the newer one's message: 'Loading the picture…'
+  ok   a read error from the older file does not clear the newer one's loading mark: 'Open “Other One”? It replaces the picture still loading and the settings on screen, and this can’t be undone. To keep them, choose Keep what I have, then Save project file.'
+  ok   the newer picture still loads: '40 × 40 px loaded.'
+  ok   no console errors: 
+
+All checks passed.
+== big_name
+  ok   the app links its manifest, so the home-screen name is used
+  ok   the site's app list shows BIG: BLOCK Image Generator
+  ok   Start Straight In offers BIG: BLOCK Image Generator
+  ok   the front page no longer shows the old name
+
+3 checks failed.
+== keep shape
+0
+== phones
+  ok   ipar: no console errors: 
+
+All checks passed.

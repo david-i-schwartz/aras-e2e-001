@@ -1,0 +1,55 @@
+== RED: big_about.py on 1.4.1 (cd0d5df)
+PASS the install manifest still has a description
+PASS the front page still describes BIG
+FAIL [380px] no tagline paragraph shows under the title
+FAIL [380px] a ? sits beside the title
+FAIL [380px] one About section
+FAIL [1280px] no tagline paragraph shows under the title
+FAIL [1280px] a ? sits beside the title
+FAIL [1280px] one About section
+PASS no page errors []
+FAILURES 6
+exit 0
+== GREEN: big_about.py on 1.5 (working tree)
+PASS the install manifest still has a description
+PASS the front page still describes BIG
+PASS [380px] no tagline paragraph shows under the title
+PASS [380px] a ? sits beside the title
+PASS [380px] the title ? is 44 px to tap (44x44)
+PASS [380px] the tip starts hidden
+PASS [380px] the ? shows what BIG does
+PASS [380px] the ? hides it again
+PASS [380px] one About section
+PASS [380px] About is the last section
+PASS [380px] its heading is an h2 "About"
+PASS [380px] About starts closed
+PASS [380px] fold-outs in order: ['Learn the Ideas', 'On Your Phone', 'This Version', 'Credits']
+PASS [380px] each fold-out starts closed
+PASS [380px] each fold-out heading is at least 44 px tall [44, 44, 44, 44]
+PASS [380px] fold-out headings are smaller than About (16 < 19)
+PASS [380px] Learn the Ideas and Credits are no longer sections of their own
+PASS [380px] This Version shows 1.5: 'This Version 1.5 · 8 Dec 2026'
+PASS [380px] On Your Phone gives the address and the steps for iPhone and Android
+PASS [380px] open folds are remembered after a reload
+PASS [380px] no sideways scroll
+PASS [1280px] no tagline paragraph shows under the title
+PASS [1280px] a ? sits beside the title
+PASS [1280px] the title ? is 44 px to tap (44x44)
+PASS [1280px] the tip starts hidden
+PASS [1280px] the ? shows what BIG does
+PASS [1280px] the ? hides it again
+PASS [1280px] one About section
+PASS [1280px] About is the last section
+PASS [1280px] its heading is an h2 "About"
+PASS [1280px] About starts closed
+PASS [1280px] fold-outs in order: ['Learn the Ideas', 'On Your Phone', 'This Version', 'Credits']
+PASS [1280px] each fold-out starts closed
+PASS [1280px] each fold-out heading is at least 44 px tall [44, 44, 44, 44]
+PASS [1280px] fold-out headings are smaller than About (16 < 19)
+PASS [1280px] Learn the Ideas and Credits are no longer sections of their own
+PASS [1280px] This Version shows 1.5: 'This Version 1.5 · 8 Dec 2026'
+PASS [1280px] On Your Phone gives the address and the steps for iPhone and Android
+PASS [1280px] open folds are remembered after a reload
+PASS [1280px] no sideways scroll
+PASS no page errors []
+FAILURES 0

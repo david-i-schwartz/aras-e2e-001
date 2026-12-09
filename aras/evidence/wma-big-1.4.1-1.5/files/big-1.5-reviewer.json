@@ -1,0 +1,18 @@
+{"reviewer":"claude-independent-15","commit":"d514e21","findings":[
+ {"id":"Y1","severity":"P2","kind":"observed","file":"big_about.py (scratchpad/wma, not in repo)","line":56,
+  "title":"Feature test does not check that On Your Phone's promises are true (manifest, service worker)",
+  "detail":"The only On Your Phone check is that the text contains '/web-mobile-apps/big/', 'Add to Home', 'Android' and 'iPhone'. The brief requires the text to be accurate for the big/ folder: an installable manifest and a service worker so it works without a connection. The test never looks for the manifest link, sw.js or its registration, so a build that drops them while the text still says 'opens like an app ... and works without a connection' passes. (In the real build d514e21 they are present: big/manifest.webmanifest has start_url, display standalone and 192/512 icons; big/sw.js caches ./ and index.html and is registered on https; so the text is accurate today.)",
+  "reproduction":"Copied build/big and build/index.html to rev15/mut/m1, removed <link rel=\"manifest\">, deleted the line with navigator.serviceWorker.register and deleted big/sw.js (grep count 0). `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers venv-pw/bin/python wma/big_about.py rev15/mut/m1` -> 'FAILURES 0'."},
+ {"id":"Y2","severity":"P2","kind":"observed","file":"big_about.py (scratchpad/wma, not in repo)","line":60,
+  "title":"Feature test does not cover older saved fold states under big:folds",
+  "detail":"The brief says older saved fold states must still work (house rule 8). The test only checks that a fold opened in this session survives a reload; it never seeds a 1.4.1-style big:folds ({learn, about, credits}). Renaming the inner fold keys (which would silently drop every user's saved Learn/About/Credits state) is not caught. The real build does honour old keys: seeding {\"learn\":true,\"about\":true,\"credits\":false,\"mosaic\":false,\"export\":false} gives aboutAll:false learn:true about:true credits:false mosaic:false export:false, and junk values ([1,2], \"x\", invalid JSON) fall back to defaults with no errors (rev15/scripts/oldfolds.py).",
+  "reproduction":"rev15/mut/m2: in big/index.html renamed data-fold=\"learn\"->\"ideas\", \"about\"->\"thisVersion\", \"credits\"->\"cred\". `python wma/big_about.py rev15/mut/m2` -> 'FAILURES 0'."},
+ {"id":"Y3","severity":"P3","kind":"observed","file":"big_about.py (scratchpad/wma, not in repo)","line":24,
+  "title":"Feature test's 'no tagline under the title' check only looks for a <p>",
+  "detail":"The check is pg.locator('header p:visible').count()==0. Any other element carrying the old text under the title (a div, span) passes, so the title-tip change is not really guarded.",
+  "reproduction":"rev15/mut/m3: inserted a visible <div class=\"sub\">Turn a picture into a brick mosaic ... still showing.</div> under the h1. `python wma/big_about.py rev15/mut/m3` -> 'FAILURES 0'."},
+ {"id":"Y4","severity":"P3","kind":"observed","file":"big_about.py (scratchpad/wma, not in repo)","line":17,
+  "title":"Feature test runs only at 380 and 1280 px in light mode, so the 320 px phone and dark mode are untested",
+  "detail":"The brief requires phones from 320 to 380 px and both colour schemes. A layout break only below 350 px goes unnoticed. (The real build is fine: at 320 px dark the title ? is 44x44, the four fold-out summaries are 44 px tall, scrollWidth 320, no console errors; rev15/scripts/probe.py, screenshots in rev15/shots.)",
+  "reproduction":"rev15/mut/m4: added <style>@media (max-width:350px){#aboutAll{width:420px}header h1{white-space:nowrap}}</style>. `python wma/big_about.py rev15/mut/m4` -> 'FAILURES 0'."}
+]}
