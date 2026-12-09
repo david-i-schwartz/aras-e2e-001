@@ -1,0 +1,36 @@
+# big_about.py, strengthened for review Y1-Y4
+
+### 1.5 d514e21 (real build)
+FAILURES 0
+
+### Y1 broken copy: no manifest link, no service worker
+FAIL review Y1: big/ links an installable manifest (On Your Phone says it opens like an app)
+FAIL review Y1: big/ registers a service worker (On Your Phone says it works without a connection)
+FAILURES 2
+
+### Y2 broken copy: inner fold keys renamed
+FAIL review Y2: a 1.4.1 big:folds (learn, about open; credits, mosaic closed) still applies [False, False, False, False]
+FAILURES 1
+
+### Y3 broken copy: old text in a div under the title
+FAIL [320px dark] review Y3: none of the old text shows under the title outside the tip
+FAIL [380px light] review Y3: none of the old text shows under the title outside the tip
+FAIL [1280px dark] review Y3: none of the old text shows under the title outside the tip
+FAILURES 3
+
+### Y4 broken copy: layout breaks below 350 px
+FAIL [320px dark] no sideways scroll
+FAILURES 1
+
+### 1.4.1 cd0d5df (old code)
+FAIL [320px dark] review Y3: none of the old text shows under the title outside the tip
+FAIL [320px dark] a ? sits beside the title
+FAIL [320px dark] one About section
+FAIL [380px light] review Y3: none of the old text shows under the title outside the tip
+FAIL [380px light] a ? sits beside the title
+FAIL [380px light] one About section
+FAIL [1280px dark] review Y3: none of the old text shows under the title outside the tip
+FAIL [1280px dark] a ? sits beside the title
+FAIL [1280px dark] one About section
+FAIL review Y2: a 1.4.1 big:folds (learn, about open; credits, mosaic closed) still applies []
+FAILURES 10

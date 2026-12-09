@@ -1,0 +1,218 @@
+== fig (FIG)
+  ok     fig/r6-fits-380: nothing wider than a 380 px phone
+  ok     fig/r6-touch-44: touch targets at least 44 x 44 px
+  ok     fig/r7-names: every control and picture has an accessible name
+  ok     fig/r7-lang: the page declares its language
+  ok     fig/errors-while-pressing: no console errors while pressing 53 buttons
+  ok     fig/r1-no-network: no requests to other sites
+  ok     fig/r4-storage-prefix: storage keys start with fig: or fl: (3 keys seen)
+  ok     fig/errors-on-load: no console errors on load, phone and desktop, light and dark
+== big (BIG)
+  ok     big/r6-fits-380: nothing wider than a 380 px phone
+  ok     big/r6-touch-44: touch targets at least 44 x 44 px
+  ok     big/r7-names: every control and picture has an accessible name
+  ok     big/r7-lang: the page declares its language
+  ok     big/errors-while-pressing: no console errors while pressing 14 buttons
+  ok     big/r1-no-network: no requests to other sites
+  ok     big/r4-storage-prefix: storage keys start with big: (2 keys seen)
+  ok     big/errors-on-load: no console errors on load, phone and desktop, light and dark
+== tig (TIG)
+  ok     tig/r6-fits-380: nothing wider than a 380 px phone
+  ok     tig/r6-touch-44: touch targets at least 44 x 44 px
+  ok     tig/r7-names: every control and picture has an accessible name
+  ok     tig/r7-lang: the page declares its language
+  ok     tig/errors-while-pressing: no console errors while pressing 18 buttons
+  ok     tig/r1-no-network: no requests to other sites
+  ok     tig/r4-storage-prefix: storage keys start with tig: (1 key seen)
+  ok     tig/errors-on-load: no console errors on load, phone and desktop, light and dark
+== generator (GEN)
+  ok     generator/r6-fits-380: nothing wider than a 380 px phone
+  ok     generator/r6-touch-44: touch targets at least 44 x 44 px
+  ok     generator/r7-names: every control and picture has an accessible name
+  ok     generator/r7-lang: the page declares its language
+  ok     generator/errors-while-pressing: no console errors while pressing 25 buttons
+  ok     generator/r1-no-network: no requests to other sites
+  ok     generator/r4-storage-prefix: storage keys start with gen: (2 keys seen)
+  ok     generator/errors-on-load: no console errors on load, phone and desktop, light and dark
+== iso-lab (PIL)
+  ok     iso-lab/r6-fits-380: nothing wider than a 380 px phone
+  ok     iso-lab/r6-touch-44: touch targets at least 44 x 44 px
+  ok     iso-lab/r7-names: every control and picture has an accessible name
+  ok     iso-lab/r7-lang: the page declares its language
+  ok     iso-lab/errors-while-pressing: no console errors while pressing 12 buttons
+  ok     iso-lab/r1-no-network: no requests to other sites
+  ok     iso-lab/r4-storage-prefix: storage keys start with pil: (2 keys seen)
+  ok     iso-lab/errors-on-load: no console errors on load, phone and desktop, light and dark
+== milspeak (MIL)
+  ok     milspeak/r6-fits-380: nothing wider than a 380 px phone
+  ok     milspeak/r6-touch-44: touch targets at least 44 x 44 px
+  ok     milspeak/r7-names: every control and picture has an accessible name
+  ok     milspeak/r7-lang: the page declares its language
+  ok     milspeak/errors-while-pressing: no console errors while pressing 0 buttons
+  ok     milspeak/r1-no-network: no requests to other sites
+  ok     milspeak/r4-storage-prefix: storage keys start with mil: (1 key seen)
+  ok     milspeak/errors-on-load: no console errors on load, phone and desktop, light and dark
+== smils (SMILS)
+  ok     smils/r6-fits-380: nothing wider than a 380 px phone
+  ok     smils/r6-touch-44: touch targets at least 44 x 44 px
+  ok     smils/r7-names: every control and picture has an accessible name
+  ok     smils/r7-lang: the page declares its language
+  ok     smils/errors-while-pressing: no console errors while pressing 4 buttons
+  ok     smils/r1-no-network: no requests to other sites
+  ok     smils/r4-storage-prefix: storage keys start with smils: (0 keys seen)
+  ok     smils/errors-on-load: no console errors on load, phone and desktop, light and dark
+== torah-tutor (TORAH)
+  ok     torah-tutor/r6-fits-380: nothing wider than a 380 px phone
+  ok     torah-tutor/r6-touch-44: touch targets at least 44 x 44 px
+  ok     torah-tutor/r7-names: every control and picture has an accessible name
+  ok     torah-tutor/r7-lang: the page declares its language
+  ok     torah-tutor/errors-while-pressing: no console errors while pressing 3 buttons
+  ok     torah-tutor/r1-no-network: no requests to other sites
+  ok     torah-tutor/r4-storage-prefix: storage keys start with torah: (3 keys seen)
+  ok     torah-tutor/errors-on-load: no console errors on load, phone and desktop, light and dark
+== torah-teacher (TTEACH)
+  ok     torah-teacher/r6-fits-380: nothing wider than a 380 px phone
+  ok     torah-teacher/r6-touch-44: touch targets at least 44 x 44 px
+  ok     torah-teacher/r7-names: every control and picture has an accessible name
+  ok     torah-teacher/r7-lang: the page declares its language
+  ok     torah-teacher/errors-while-pressing: no console errors while pressing 1 buttons
+  ok     torah-teacher/r1-no-network: no requests to other sites
+  ok     torah-teacher/r4-storage-prefix: storage keys start with tteach: (2 keys seen)
+  ok     torah-teacher/errors-on-load: no console errors on load, phone and desktop, light and dark
+== seventh (SEV)
+  ok     seventh/r6-fits-380: nothing wider than a 380 px phone
+  ok     seventh/r6-touch-44: touch targets at least 44 x 44 px
+  ok     seventh/r7-names: every control and picture has an accessible name
+  ok     seventh/r7-lang: the page declares its language
+  ok     seventh/errors-while-pressing: no console errors while pressing 1 buttons
+  ok     seventh/r1-no-network: no requests to other sites
+  ok     seventh/r4-storage-prefix: storage keys start with sev: (0 keys seen)
+  ok     seventh/errors-on-load: no console errors on load, phone and desktop, light and dark
+== one-way (ONE)
+  ok     one-way/r6-fits-380: nothing wider than a 380 px phone
+  ok     one-way/r6-touch-44: touch targets at least 44 x 44 px
+  ok     one-way/r7-names: every control and picture has an accessible name
+  ok     one-way/r7-lang: the page declares its language
+  ok     one-way/errors-while-pressing: no console errors while pressing 2 buttons
+  ok     one-way/r1-no-network: no requests to other sites
+  ok     one-way/r4-storage-prefix: storage keys start with one: (0 keys seen)
+  ok     one-way/errors-on-load: no console errors on load, phone and desktop, light and dark
+== hex-cubes (HEX)
+  ok     hex-cubes/r6-fits-380: nothing wider than a 380 px phone
+  ok     hex-cubes/r6-touch-44: touch targets at least 44 x 44 px
+  ok     hex-cubes/r7-names: every control and picture has an accessible name
+  ok     hex-cubes/r7-lang: the page declares its language
+  ok     hex-cubes/errors-while-pressing: no console errors while pressing 31 buttons
+  ok     hex-cubes/r1-no-network: no requests to other sites
+  ok     hex-cubes/r4-storage-prefix: storage keys start with hex: (2 keys seen)
+  ok     hex-cubes/errors-on-load: no console errors on load, phone and desktop, light and dark
+== iso-designer (ISO)
+  ok     iso-designer/r6-fits-380: nothing wider than a 380 px phone
+  ok     iso-designer/r6-touch-44: touch targets at least 44 x 44 px
+  ok     iso-designer/r7-names: every control and picture has an accessible name
+  ok     iso-designer/r7-lang: the page declares its language
+  ok     iso-designer/errors-while-pressing: no console errors while pressing 17 buttons
+  ok     iso-designer/r1-no-network: no requests to other sites
+  ok     iso-designer/r4-storage-prefix: storage keys start with iso: (1 key seen)
+  ok     iso-designer/errors-on-load: no console errors on load, phone and desktop, light and dark
+== year-planner (YRP)
+  ok     year-planner/r6-fits-380: nothing wider than a 380 px phone
+  ok     year-planner/r6-touch-44: touch targets at least 44 x 44 px
+  ok     year-planner/r7-names: every control and picture has an accessible name
+  ok     year-planner/r7-lang: the page declares its language
+  ok     year-planner/errors-while-pressing: no console errors while pressing 4 buttons
+  ok     year-planner/r1-no-network: no requests to other sites
+  ok     year-planner/r4-storage-prefix: storage keys start with yrp: (1 key seen)
+  ok     year-planner/errors-on-load: no console errors on load, phone and desktop, light and dark
+== ipar (IPAR)
+  ok     ipar/r6-fits-380: nothing wider than a 380 px phone
+  ok     ipar/r6-touch-44: touch targets at least 44 x 44 px
+  ok     ipar/r7-names: every control and picture has an accessible name
+  ok     ipar/r7-lang: the page declares its language
+  ok     ipar/errors-while-pressing: no console errors while pressing 2 buttons
+  ok     ipar/r1-no-network: no requests to other sites
+  ok     ipar/r4-storage-prefix: storage keys start with ipar: (3 keys seen)
+  ok     ipar/errors-on-load: no console errors on load, phone and desktop, light and dark
+== site-shortcuts (SITE)
+  ok     site-shortcuts/r6-fits-380: nothing wider than a 380 px phone
+  ok     site-shortcuts/r6-touch-44: touch targets at least 44 x 44 px
+  ok     site-shortcuts/r7-names: every control and picture has an accessible name
+  ok     site-shortcuts/r7-lang: the page declares its language
+  ok     site-shortcuts/errors-while-pressing: no console errors while pressing 0 buttons
+  ok     site-shortcuts/r1-no-network: no requests to other sites
+  ok     site-shortcuts/r4-storage-prefix: storage keys start with site: (1 key seen)
+  ok     site-shortcuts/errors-on-load: no console errors on load, phone and desktop, light and dark
+== jam (JAM)
+  ok     jam/r6-fits-380: nothing wider than a 380 px phone
+  ok     jam/r6-touch-44: touch targets at least 44 x 44 px
+  ok     jam/r7-names: every control and picture has an accessible name
+  ok     jam/r7-lang: the page declares its language
+  ok     jam/errors-while-pressing: no console errors while pressing 4 buttons
+  ok     jam/r1-no-network: no requests to other sites
+  ok     jam/r4-storage-prefix: storage keys start with jam: (1 key seen)
+  ok     jam/errors-on-load: no console errors on load, phone and desktop, light and dark
+== shopping-list (SHOP)
+  ok     shopping-list/r6-fits-380: nothing wider than a 380 px phone
+  ok     shopping-list/r6-touch-44: touch targets at least 44 x 44 px
+  ok     shopping-list/r7-names: every control and picture has an accessible name
+  ok     shopping-list/r7-lang: the page declares its language
+  ok     shopping-list/errors-while-pressing: no console errors while pressing 3 buttons
+  ok     shopping-list/r1-no-network: no requests to other sites
+  ok     shopping-list/r4-storage-prefix: storage keys start with shop: (1 key seen)
+  ok     shopping-list/errors-on-load: no console errors on load, phone and desktop, light and dark
+== turkey (TURKEY)
+  ok     turkey/r6-fits-380: nothing wider than a 380 px phone
+  ok     turkey/r6-touch-44: touch targets at least 44 x 44 px
+  ok     turkey/r7-names: every control and picture has an accessible name
+  ok     turkey/r7-lang: the page declares its language
+  ok     turkey/errors-while-pressing: no console errors while pressing 1 buttons
+  ok     turkey/r1-no-network: no requests to other sites
+  ok     turkey/r4-storage-prefix: storage keys start with turkey: (2 keys seen)
+  ok     turkey/errors-on-load: no console errors on load, phone and desktop, light and dark
+== miko (MIKO)
+  ok     miko/r6-fits-380: nothing wider than a 380 px phone
+  ok     miko/r6-touch-44: touch targets at least 44 x 44 px
+  ok     miko/r7-names: every control and picture has an accessible name
+  ok     miko/r7-lang: the page declares its language
+  ok     miko/errors-while-pressing: no console errors while pressing 3 buttons
+  ok     miko/r1-no-network: no requests to other sites
+  ok     miko/r4-storage-prefix: storage keys start with miko: (3 keys seen)
+  ok     miko/errors-on-load: no console errors on load, phone and desktop, light and dark
+== pablo (PABLO)
+  ok     pablo/r6-fits-380: nothing wider than a 380 px phone
+  ok     pablo/r6-touch-44: touch targets at least 44 x 44 px
+  ok     pablo/r7-names: every control and picture has an accessible name
+  ok     pablo/r7-lang: the page declares its language
+  ok     pablo/errors-while-pressing: no console errors while pressing 1 buttons
+  ok     pablo/r1-no-network: no requests to other sites
+  ok     pablo/r4-storage-prefix: storage keys start with pablo: (2 keys seen)
+  ok     pablo/errors-on-load: no console errors on load, phone and desktop, light and dark
+== fbf (FBF)
+  ok     fbf/r6-fits-380: nothing wider than a 380 px phone
+  ok     fbf/r6-touch-44: touch targets at least 44 x 44 px
+  ok     fbf/r7-names: every control and picture has an accessible name
+  ok     fbf/r7-lang: the page declares its language
+  ok     fbf/errors-while-pressing: no console errors while pressing 24 buttons
+  ok     fbf/r1-no-network: no requests to other sites
+  ok     fbf/r4-storage-prefix: storage keys start with fbf: (2 keys seen)
+  ok     fbf/errors-on-load: no console errors on load, phone and desktop, light and dark
+== h4ckc0rps-studio (HCMS)
+  ok     h4ckc0rps-studio/r6-fits-380: nothing wider than a 380 px phone
+  ok     h4ckc0rps-studio/r6-touch-44: touch targets at least 44 x 44 px
+  ok     h4ckc0rps-studio/r7-names: every control and picture has an accessible name
+  ok     h4ckc0rps-studio/r7-lang: the page declares its language
+  ok     h4ckc0rps-studio/errors-while-pressing: no console errors while pressing 20 buttons
+  ok     h4ckc0rps-studio/r1-no-network: no requests to other sites
+  ok     h4ckc0rps-studio/r4-storage-prefix: storage keys start with hcms: (2 keys seen)
+  ok     h4ckc0rps-studio/errors-on-load: no console errors on load, phone and desktop, light and dark
+== path (PATH)
+  ok     path/r6-fits-380: nothing wider than a 380 px phone
+  ok     path/r6-touch-44: touch targets at least 44 x 44 px
+  ok     path/r7-names: every control and picture has an accessible name
+  ok     path/r7-lang: the page declares its language
+  ok     path/errors-while-pressing: no console errors while pressing 4 buttons
+  ok     path/r1-no-network: no requests to other sites
+  ok     path/r4-storage-prefix: storage keys start with path: (3 keys seen)
+  ok     path/errors-on-load: no console errors on load, phone and desktop, light and dark
+
+All checks passed.

@@ -1,0 +1,54 @@
+# tests/big_name.py before (as of fc65403) and after (e5a62d1, PR #14)
+
+### old test on aras-e2e-001 BIG 1.3.2
+
+All checks passed.
+
+### old test on web-mobile-apps BIG 1.4.1
+
+All checks passed.
+
+### old test on web-mobile-apps BIG 1.5
+  FAIL the page heading says BIG: BLOCK Image Generator
+  FAIL About This Version shows the current version: None, VERSION '1.5'
+  FAIL the newest About line is the current version, with the same date as the summary: ('1.5', '8 Dec 2026'), summary None
+
+3 checks failed.
+
+### old test on 1.5 with the old name in the heading
+  FAIL the page heading says BIG: BLOCK Image Generator
+  FAIL About This Version shows the current version: None, VERSION '1.5'
+  FAIL the newest About line is the current version, with the same date as the summary: ('1.5', '8 Dec 2026'), summary None
+  FAIL the old name is left only in the 1.1 history line: 2 line(s)
+
+4 checks failed.
+
+### old test on 1.5 with This Version showing 1.4.1
+  FAIL the page heading says BIG: BLOCK Image Generator
+  FAIL About This Version shows the current version: None, VERSION '1.5'
+  FAIL the newest About line is the current version, with the same date as the summary: ('1.5', '8 Dec 2026'), summary None
+
+3 checks failed.
+
+### new test on aras-e2e-001 BIG 1.3.2
+
+All checks passed.
+
+### new test on web-mobile-apps BIG 1.4.1
+
+All checks passed.
+
+### new test on web-mobile-apps BIG 1.5
+
+All checks passed.
+
+### new test on 1.5 with the old name in the heading
+  FAIL the page heading says BIG: BLOCK Image Generator
+  FAIL the old name is left only in the 1.1 history line: 2 line(s)
+
+2 checks failed.
+
+### new test on 1.5 with This Version showing 1.4.1
+  FAIL About This Version shows the current version: '1.4.1', VERSION '1.5'
+
+1 checks failed.

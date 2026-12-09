@@ -1,0 +1,40 @@
+# big_keep_shape.py 1.4.1 section, strengthened for review X1 (paint inside, erase, Leave background empty)
+
+### 1.4.1 cd0d5df (real build)
+== 1.4.1: painting studs outside the shape lowers the count; (off) is spaced from its heading
+  ok   painting 2 studs inside the shape leaves the count alone (552 -> 552)
+  ok   painting 4 studs outside the shape lowers the count by 4 (552 -> 548)
+  ok   undoing one of them raises it by 1 (549)
+  ok   erasing a painted stud outside the shape raises it by 1 (549)
+  ok   erasing a stud inside the shape leaves it alone (549)
+  ok   turning on Leave background empty keeps the painted studs out of the count (549)
+  ok   (off) sits at least 4 px after 4. Adjust Picture and 7. Clean Up ([6, 6] px)
+  ok   no console errors: 
+
+All checks passed.
+
+### reviewer's broken copy M1 (subtracts every painted edit)
+== 1.4.1: painting studs outside the shape lowers the count; (off) is spaced from its heading
+  FAIL painting 2 studs inside the shape leaves the count alone (552 -> 550)
+  FAIL painting 4 studs outside the shape lowers the count by 4 (552 -> 546)
+  FAIL undoing one of them raises it by 1 (547)
+  FAIL erasing a painted stud outside the shape raises it by 1 (547)
+  FAIL erasing a stud inside the shape leaves it alone (548)
+  FAIL turning on Leave background empty keeps the painted studs out of the count (548)
+  ok   (off) sits at least 4 px after 4. Adjust Picture and 7. Clean Up ([6, 6] px)
+  ok   no console errors: 
+
+6 checks failed.
+
+### 1.4 c2601ab (old code)
+== 1.4.1: painting studs outside the shape lowers the count; (off) is spaced from its heading
+  ok   painting 2 studs inside the shape leaves the count alone (552 -> 552)
+  FAIL painting 4 studs outside the shape lowers the count by 4 (552 -> 552)
+  FAIL undoing one of them raises it by 1 (552)
+  FAIL erasing a painted stud outside the shape raises it by 1 (552)
+  FAIL erasing a stud inside the shape leaves it alone (552)
+  FAIL turning on Leave background empty keeps the painted studs out of the count (552)
+  FAIL (off) sits at least 4 px after 4. Adjust Picture and 7. Clean Up ([0, 0] px)
+  ok   no console errors: 
+
+6 checks failed.

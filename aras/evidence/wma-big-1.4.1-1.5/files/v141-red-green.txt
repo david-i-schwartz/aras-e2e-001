@@ -1,0 +1,11 @@
+### red: main 1.4 (c2601ab)
+  FAIL painting 4 studs outside the shape lowers the count by 4 (552 -> 552)
+  FAIL undoing one of them raises it by 1 (552)
+  FAIL (off) sits at least 4 px after 4. Adjust Picture and 7. Clean Up ([0, 0] px)
+3 checks failed.
+### green: big/1.4.1
+== 1.4.1: painting studs outside the shape lowers the count; (off) is spaced from its heading
+  ok   painting 4 studs outside the shape lowers the count by 4 (552 -> 548)
+  ok   undoing one of them raises it by 1 (549)
+  ok   (off) sits at least 4 px after 4. Adjust Picture and 7. Clean Up ([6, 6] px)
+All checks passed.
